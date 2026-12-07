@@ -1,7 +1,7 @@
 # PROJECT_STATUS
 
 **Project:** Inventory Reorder Agent (Appendix A, idea #6 – inventory management and reorder)
-**Current stage:** 4 – Environment and GitHub (in progress)
+**Current stage:** 5 – Data and tools (T5.1 done, awaiting user approval)
 **Last updated:** 2026-12-07
 **Key dates:** submission 2027-01-02 (Sat; plan targets 2027-01-01) · presentation 2027-01-03 · registration in groups xlsx (mandatory, ungraded) – not yet confirmed
 
@@ -15,7 +15,12 @@
 
 - Stage 3 approved by user (2026-12-07).
 - Stage 4 / T4.4: repo skeleton in `final-project/inventory-reorder-agent/` (.gitignore, .env.example, requirements*.txt pinned from a clean Python 3.11 install, pyproject.toml with ruff+pytest, README, config/models.json (empty), specs/ copies, specs/ai-work-log.md, smoke test).
-- GitHub: user connected account `natanfeldstein` (Composio); read access verified (owned repos listed, admin permissions). Repo created 2026-12-07: https://github.com/natanfeldstein/inventory-reorder-agent (public; GitHub auto-created one initial README commit on main). Skeleton pushed to `feature/project-skeleton` for PR #1.
+- GitHub: user connected account `natanfeldstein` (Composio); read access verified (owned repos listed, admin permissions). Repo created 2026-12-07: https://github.com/natanfeldstein/inventory-reorder-agent (public; GitHub auto-created one initial README commit on main). Skeleton pushed to `feature/project-skeleton` in 6 commits (each file's blob SHA verified against local `git hash-object`); PR #1 opened: https://github.com/natanfeldstein/inventory-reorder-agent/pull/1 (22 files).
+
+- Stage 4 closed by user decision (2026-12-07): continue while the user actions below stay open.
+- Stage 5 / T5.1 (+ T5.2 pulled in, because the generator needs the tool formulas): `src/tools/formulas.py`, `data/generate.py`, `tests/test_formulas.py`, `tests/test_generate.py`. Tests written first and seen failing (ModuleNotFoundError), then implemented. Branch `feature/data-generator`, PR stacked on PR #1.
+  - Generated data (seed 42): 40 items, 180 days ending 2026-11-30, 7,030 demand rows, 12/40 items need reorder at 95% (30%). SKU-012 on_hand 378 ≤ ROP 631.00, position 378+380=758 > ROP (covered), SKU-020 position 98 = floor(ROP 98.96), SKU-038 10 days history, SKU-039 all zero, SKU-031 seasonal.
+  - D12: generated CSVs are not committed (`data/*.csv` gitignored); rebuilt by `python data/generate.py`.
 
 ## Cross-check of stage 3 docs vs requirements-matrix.md
 - A1–A8 (scope, 2–4 tools, real tool calling, 5 two-tool questions): project-definition + spec §2–6. ✓
@@ -32,12 +37,14 @@
 - Gaps found and fixed in this pass: added an ongoing AI work log (J5/K4) and a code-understanding note (K6/L2) to task-plan.
 
 ## Tests / checks
+- 2026-12-07 T5.1: `pytest` 51 passed (27 formulas, 22 generator, 2 smoke). First run of generator tests: 1 failed (`test_open_order_covers_sku_012`) – real bug, fixed in code, test unchanged (logged in specs/ai-work-log.md). `ruff check` passed; `ruff format --check` flagged 2 files (layout only), reformatted, passed. Two runs of the generator → identical SHA-256 for all 5 files.
 - 2026-12-07, Python 3.11.18 venv: `pip install -r requirements-dev.txt` OK; `ruff check .` passed; `ruff format --check .` first failed on tests/test_smoke.py (quote style), fixed, then passed; `pytest` 2 passed.
 
 ## Decisions
 - **GitHub account (standing rule from Natan, 2026-12-07):** all GitHub work for this project (repo owner, commits, PRs, assignee/reviewer on Natan's side) uses the account `natanfeldstein`, unless Natan says otherwise. Other members use their own accounts for their own work.
 - `project-guidelines.pdf` wins over transcripts where they conflict (group size, video length, names on landing page, dates).
 - English UI (D10) – confirmed by user 2026-12-07.
+- D12: generated CSVs not in git; `python data/generate.py` rebuilds them (app will call it on startup if missing).
 - D11: synthetic `data/stock_history.csv` (end-of-day on_hand/on_order/received, rebuilt backwards from demand and stock.csv) for the U10 chart only; tools stay at 4. PG §3 allows synthetic data; transcripts say nothing specific.
 - Streamlit on Streamlit Community Cloud; manual agent loop with the OpenAI SDK; OpenAI-compatible providers only.
 - Planning docs go to `specs/` in the repo; `docs/` is reserved for the GitHub Pages landing page.
@@ -52,9 +59,14 @@
 - "Transcript 8" is actually the second half of session 7; no transcript for the testing lecture.
 - No session-5 notebook (`wilson` function), no groups xlsx.
 
-## ⚠️ Blocking reminder before stage 5
-- Before starting stage 5, REMIND the user (Natan asked for this on 2026-12-07): send the names + GitHub usernames of the other 2 members, and make sure both are added as repo collaborators (T4.2). Stage 5 work is split A/B/C per member, so it cannot start without them.
+## 🔔 Open user actions (non-blocking – REMIND Natan at the end of every stage until done)
+Natan chose on 2026-12-07 to continue without these for now, and asked to be reminded:
+1. Add the other 2 members as repo collaborators (Settings → Collaborators) and send their names + GitHub usernames.
+2. Branch protection on `main` (require PR + 1 approval).
+3. A member (not Natan) reviews and merges PR #1, and later PRs.
+4. Register the project in the groups xlsx (mandatory).
 
 ## Next task
-- PR #1 (`feature/project-skeleton` → main): review + merge by another member.
+- After approval: T5.3 `src/data.py` + `get_stock` (TDD). task-plan.md still lists T5.2 separately – update on next docs change.
+- PR #1 and the T5.1 PR: review + merge by another member.
 - User: T4.0 registration, T4.2 add 2 collaborators, T4.3 branch protection, review/merge PR #1 by another member.
