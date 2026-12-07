@@ -14,4 +14,6 @@ def test_models_config_is_valid_json_without_keys():
     config = json.loads(path.read_text(encoding="utf-8"))
     assert "models" in config
     text = path.read_text(encoding="utf-8").lower()
-    assert "sk-" not in text and 'api_key"' not in text
+    # No field named "api_key". The values of api_key_env (e.g. "GROQ_API_KEY") are names.
+    # Stronger checks for key-like values are in tests/test_config.py.
+    assert "sk-" not in text and '"api_key"' not in text

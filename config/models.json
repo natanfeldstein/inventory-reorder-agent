@@ -1,3 +1,24 @@
 {
-  "models": []
+  "models": [
+    {
+      "key": "gemini-flash-lite",
+      "label": "Gemini 3.5 Flash-Lite (Google AI Studio)",
+      "provider": "Google AI Studio",
+      "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
+      "model": "gemini-3.5-flash-lite",
+      "api_key_env": "GOOGLE_API_KEY",
+      "free_tier_limits": "10 RPM, 250K input TPM, 500 RPD per project (third-party readings of AI Studio; confirm in your AI Studio rate-limit page)",
+      "limits_checked": "2026-12-07"
+    },
+    {
+      "key": "groq-gpt-oss-120b",
+      "label": "gpt-oss-120b (Groq)",
+      "provider": "Groq",
+      "base_url": "https://api.groq.com/openai/v1",
+      "model": "openai/gpt-oss-120b",
+      "api_key_env": "GROQ_API_KEY",
+      "free_tier_limits": "30 RPM, 1,000 RPD, 8K TPM, 200K TPD per organization (Groq free plan; confirm in console.groq.com/settings/limits)",
+      "limits_checked": "2026-12-07"
+    }
+  ]
 }
