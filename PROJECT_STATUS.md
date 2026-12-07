@@ -1,7 +1,7 @@
 # PROJECT_STATUS
 
 **Project:** Inventory Reorder Agent (Appendix A, idea #6 – inventory management and reorder)
-**Current stage:** 5 – Data and tools (T5.6 draft_purchase_request + registry done, awaiting user approval)
+**Current stage:** 6 – Provider and models (T6.2 done, T6.3 model config done; waiting for user API keys for the T6.4 smoke test)
 **Last updated:** 2026-12-07
 **Key dates:** submission 2027-01-02 (Sat; plan targets 2027-01-01) · presentation 2027-01-03 · registration in groups xlsx (mandatory, ungraded) – not yet confirmed
 
@@ -34,6 +34,12 @@
 - Stage 5 / T5.6: `src/tools/purchase.py` (`draft_purchase_request`, appends one draft row; optional `service_level` filled by code, not in the model schema) and `src/tools/registry.py` (`TOOLS`, `TOOL_SCHEMAS` in OpenAI function format, `WRITE_TOOLS`, `call_tool` – unknown tool / bad arguments → `{"error"}`, write tool blocked unless `approved=True`). Tests first (`tests/test_draft_purchase_request.py`, `tests/test_tools_registry.py`, 56 tests), seen failing at import, then implemented. Branch `feature/tool-draft-pr`, PR stacked on #5. Registry moved out of `__init__.py` because of a circular import (logged in specs/ai-work-log.md); architecture.md, CLAUDE.md and spec §5 updated.
   - Smoke run on generated data: call without approval → error, nothing written; with approval → PR-0001 for SKU-020 qty 92, ~2 ms.
   - Stage 5 tools are complete (4 of 4).
+- T5.6 approved by user (2026-12-07). PR #6 open (stacked on #5). Stage 5 done.
+- Stage 6 / T6.2 (2026-12-07): `specs/model-selection.md` – web check of free providers with dates (Google AI Studio, Groq, NVIDIA API Catalog, OpenRouter), budget estimate (~100 requests per full eval run per model), filter table, recommendation. Natan chose (2026-12-07): **Gemini 3.5 Flash-Lite (Google AI Studio) + openai/gpt-oss-120b (Groq)**; NVIDIA as backup, added only if one fails the smoke test.
+  - Caveat: Google publishes no free-tier numbers; the 500 RPD / 10 RPM figures are third-party readings of AI Studio. BFCL scores are third-party estimates. Both must be confirmed in the user's consoles; final choice after T6.4.
+- Stage 6 / T6.3: `config/models.json` (2 models, no keys, limits + check date), `src/config.py` (`load_models` with validation, `get_model`, `get_api_key` env → Streamlit Secrets, `missing_key_message`, `load_dotenv` without a new dependency), `.env.example` (GOOGLE_API_KEY, GROQ_API_KEY, NVIDIA_API_KEY; OpenRouter removed). Tests first (`tests/test_config.py`, 38), seen failing at import. Branch `feature/model-config`, PR stacked on #6.
+  - The old smoke check `'api_key"' not in text` failed on the real config because `"GROQ_API_KEY"` lowercased ends with `api_key"`. Changed it to `'"api_key"'` (a field named api_key); stronger key-value checks are in test_config.py. Not weakened: the new test also scans for key prefixes (sk-, gsk_, AIza, nvapi-).
+  - Not yet exercised: the Streamlit Secrets path in a running app (covered with an injected mapping in tests; checked in stage 8/9).
 - Notifications: Natan asked (2026-12-07) for a desktop/phone notification at the end of every task – send PushNotification when a task finishes.
 
 ## Cross-check of stage 3 docs vs requirements-matrix.md
@@ -51,6 +57,7 @@
 - Gaps found and fixed in this pass: added an ongoing AI work log (J5/K4) and a code-understanding note (K6/L2) to task-plan.
 
 ## Tests / checks
+- 2026-12-07 T6.3: `pytest` 228 passed (38 config + 190 earlier). First run: collection error (module missing) as expected. Then 1 failure in the old smoke test (see above), fixed. `ruff check` and `ruff format --check` passed.
 - 2026-12-07 T5.6: `pytest` 190 passed (32 draft_purchase_request + 24 registry + 134 earlier). First run of the new tests: collection error (modules missing) as expected. First run after implementing: circular import (see AI work log), fixed by moving the registry. `ruff check` flagged two lines >100 chars in registry.py – fixed; then ruff check/format passed.
 - 2026-12-07 T5.5: `pytest` 134 passed (30 inventory_policy + 104 earlier). First run: collection error (module missing) as expected. `ruff format` reflowed one long test line before the tests were committed; then ruff check/format passed.
 - 2026-12-07 T5.4: `pytest` 104 passed (25 get_demand_stats + 79 earlier). First run: collection error (module missing) as expected. `ruff check` flagged `zip()` without `strict=` in the new fixture (B905) – fixed with strict=True; then ruff check/format passed.
@@ -85,6 +92,7 @@ Natan chose on 2026-12-07 to continue without these for now, and asked to be rem
 4. Register the project in the groups xlsx (mandatory).
 
 ## Next task
-- After approval: stage 6 – model selection (free OpenAI-compatible providers, rate limits with date, `config/models.json`).
-- PRs #1–#6: review + merge by another member, in order.
+- User: create keys (aistudio.google.com, console.groq.com, optional build.nvidia.com) and put them in a local `.env`; confirm the free-tier limits shown in each console.
+- After approval: stage 7 – agent loop `src/agent.py` with a stub provider (TDD); T6.4 smoke test Q1–Q5 runs on the user's machine once the loop exists.
+- PRs #1–#7: review + merge by another member, in order.
 - User: T4.0 registration, T4.2 add 2 collaborators, T4.3 branch protection, review/merge PR #1 by another member.
