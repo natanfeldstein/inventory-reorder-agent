@@ -4,6 +4,9 @@
 !.env.example
 .streamlit/secrets.toml
 
+# Generated data (D12): rebuild with `python data/generate.py` (seed 42)
+data/*.csv
+
 # Python
 __pycache__/
 *.py[cod]
