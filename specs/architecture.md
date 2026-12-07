@@ -74,7 +74,7 @@ inventory-reorder-agent/
 │   ├── config.py               # load_models(), get_api_key()
 │   ├── data.py                 # load CSVs, normalize_sku, reference_date
 │   └── tools/
-│       ├── __init__.py         # TOOLS registry + TOOL_SCHEMAS
+│       ├── registry.py         # TOOLS, TOOL_SCHEMAS, WRITE_TOOLS, call_tool (write gate)
 │       ├── formulas.py         # safety_stock, reorder_point, eoq, z_for
 │       ├── stock.py            # get_stock
 │       ├── demand.py           # get_demand_stats

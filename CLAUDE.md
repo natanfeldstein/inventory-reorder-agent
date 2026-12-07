@@ -42,7 +42,7 @@ src/agent.py           run_agent / resume_after_decision (spec §6)
 src/prompts.py         SYSTEM_PROMPT
 src/config.py          model list + API key lookup (env, then st.secrets)
 src/data.py            CSV loading, sku normalization, reference date
-src/tools/             formulas.py, stock.py, demand.py, policy.py, purchase.py, __init__.py (registry + schemas)
+src/tools/             formulas.py, stock.py, demand.py, policy.py, purchase.py, registry.py (TOOLS, schemas, call_tool write gate)
 config/models.json     models offered in the sidebar (no keys)
 data/generate.py       synthetic data, seed 42, --inject for the prompt-injection test
 eval/                  questions.json, references.py, checks.py, stats.py, run_eval.py, report.py, results/
