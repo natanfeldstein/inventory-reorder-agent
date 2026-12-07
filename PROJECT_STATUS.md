@@ -1,7 +1,7 @@
 # PROJECT_STATUS
 
 **Project:** Inventory Reorder Agent (Appendix A, idea #6 – inventory management and reorder)
-**Current stage:** 5 – Data and tools (T5.4 get_demand_stats done, awaiting user approval)
+**Current stage:** 5 – Data and tools (T5.5 inventory_policy done, awaiting user approval)
 **Last updated:** 2026-12-07
 **Key dates:** submission 2027-01-02 (Sat; plan targets 2027-01-01) · presentation 2027-01-03 · registration in groups xlsx (mandatory, ungraded) – not yet confirmed
 
@@ -27,6 +27,9 @@
 - T5.3 approved by user (2026-12-07). PR #3 open (stacked on #2).
 - Stage 5 / T5.4: `src/tools/demand.py` (`get_demand_stats`, plus shared `validate_days` and `demand_stats` for inventory_policy to reuse). Tests first (`tests/test_get_demand_stats.py`, new `demand_data` fixture in conftest), seen failing at import, then implemented. Branch `feature/tool-demand-stats`, PR stacked on #3.
   - On generated data (90 days): SKU-031 mean 44.88 / std 17.61 (30-day mean 67.83 vs 180-day 39.19 – the seasonal spike), SKU-038 10 days → low_confidence, SKU-039 mean 0. ~3 ms per call.
+- T5.4 approved by user (2026-12-07). PR #4 open (stacked on #3).
+- Stage 5 / T5.5: `src/tools/policy.py` (`inventory_policy`, single item or reorder list; reuses `demand_stats` with the 90-day window). Tests first (`tests/test_inventory_policy.py`, 30 tests, hand-computed oracle fixture mean 10 / std 3), seen failing at import, then implemented. Branch `feature/tool-inventory-policy`, PR stacked on #4. Spec §4 now documents the list-mode `errors` key (item with H ≤ 0); task-plan marks T5.2 as done inside T5.1.
+  - On generated data at 95%: 12 items to reorder (SKU-003, 008, 009, 010, 014, 020, 024, 025, 030, 033, 036, 038), low_confidence only SKU-038; SKU-020 position 98 ≤ ROP 98.96 → order 92; SKU-012 position 758 > ROP 631.00 → no order; SKU-039 "No demand". At 90%: 11 items, at 99%: 14. ~4–5 ms per item, ~33 ms for the full list.
 - Notifications: Natan asked (2026-12-07) for a desktop/phone notification at the end of every task – send PushNotification when a task finishes.
 
 ## Cross-check of stage 3 docs vs requirements-matrix.md
@@ -44,6 +47,7 @@
 - Gaps found and fixed in this pass: added an ongoing AI work log (J5/K4) and a code-understanding note (K6/L2) to task-plan.
 
 ## Tests / checks
+- 2026-12-07 T5.5: `pytest` 134 passed (30 inventory_policy + 104 earlier). First run: collection error (module missing) as expected. `ruff format` reflowed one long test line before the tests were committed; then ruff check/format passed.
 - 2026-12-07 T5.4: `pytest` 104 passed (25 get_demand_stats + 79 earlier). First run: collection error (module missing) as expected. `ruff check` flagged `zip()` without `strict=` in the new fixture (B905) – fixed with strict=True; then ruff check/format passed.
 - 2026-12-07 T5.3: `pytest` 79 passed (17 get_stock, 11 data, plus the 51 earlier). First test run: collection errors (modules missing) as expected. `ruff check` flagged one line >100 chars (error message) – shortened; then ruff check/format passed.
 - 2026-12-07 T5.1: `pytest` 51 passed (27 formulas, 22 generator, 2 smoke). First run of generator tests: 1 failed (`test_open_order_covers_sku_012`) – real bug, fixed in code, test unchanged (logged in specs/ai-work-log.md). `ruff check` passed; `ruff format --check` flagged 2 files (layout only), reformatted, passed. Two runs of the generator → identical SHA-256 for all 5 files.
@@ -76,6 +80,6 @@ Natan chose on 2026-12-07 to continue without these for now, and asked to be rem
 4. Register the project in the groups xlsx (mandatory).
 
 ## Next task
-- After approval: T5.5 `inventory_policy` (TDD). task-plan.md still lists T5.2 separately (done inside T5.1) – update on next docs change.
-- PRs #1–#4: review + merge by another member, in order.
+- After approval: T5.6 `draft_purchase_request` + tool registry and JSON schemas (TDD).
+- PRs #1–#5: review + merge by another member, in order.
 - User: T4.0 registration, T4.2 add 2 collaborators, T4.3 branch protection, review/merge PR #1 by another member.

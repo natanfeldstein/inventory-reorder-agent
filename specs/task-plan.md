@@ -36,7 +36,7 @@
 | # | משימה | branch | טסטים (מתוך spec) |
 |---|---|---|---|
 | T5.1 | `data/generate.py` + 4 CSV (כולל `stock_history.csv`) + קובץ טיוטות ריק | `feature/data-generator` | דטרמיניזם (hash), 40 פריטים, 180 יום, כל המקרים המכוונים קיימים, 25–35% דורשים הזמנה; עקביות `stock_history` מול הביקוש ו־`stock.csv` |
-| T5.2 | `src/tools/formulas.py` | `feature/formulas` | ערכי האורקל: SS=14.85, ROP 101.52/104.85/110.97, EOQ 604.15→605, eoq(1200,50,2)=244.949, z לא חוקי → error |
+| T5.2 | `src/tools/formulas.py` (בוצע בתוך T5.1, ב־`feature/data-generator`, כי המחולל צריך את הנוסחאות) | – | ערכי האורקל: SS=14.85, ROP 101.52/104.85/110.97, EOQ 604.15→605, eoq(1200,50,2)=244.949, z לא חוקי → error |
 | T5.3 | `src/data.py` + `get_stock` | `feature/tool-get-stock` | 5 קטגוריות לפי spec §2 |
 | T5.4 | `get_demand_stats` | `feature/tool-demand-stats` | 8,10,12,10,10 → 10 / 1.41; days מחוץ ל־7–180 → error; פריט חדש → low_confidence |
 | T5.5 | `inventory_policy` | `feature/tool-inventory-policy` | גבול 104→order / 105→no; d̄=0 → no reorder; הזמנה פתוחה מכסה; בלי sku → רשימה |
