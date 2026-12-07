@@ -134,7 +134,7 @@
 - `needs_reorder = (d̄ > 0) and (inventory_position ≤ ROP)`.
 - `recommended_qty = ceil(EOQ)` אם needs_reorder, אחרת 0.
 - `reason`: משפט קצר שנבנה **בקוד**, עם המספרים. למשל `"Position 104 <= ROP 104.85; order EOQ 605."`, `"No demand in last 90 days."`, `"Low history (10 days); estimate unreliable."`.
-- `H ≤ 0` → error לפריט.
+- `H ≤ 0` → error לפריט. במצב רשימה (בלי sku) הפריט מדולג ומופיע במפתח `errors` (`[{"sku", "error"}]`), שמתווסף רק כשיש פריט כזה. [נוסף ב־T5.5]
 
 **מקרי בדיקה (אורקל, ערכים מחושבים ידנית):** fixture עם d̄ = 10, σ_d = 3, L = 9, unit_cost = 4, holding_rate = 0.25, S = 50.
 
