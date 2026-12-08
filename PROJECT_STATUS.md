@@ -1,7 +1,7 @@
 # PROJECT_STATUS
 
 **Project:** Inventory Reorder Agent (Appendix A, idea #6 – inventory management and reorder)
-**Current stage:** 6 – Provider and models (T6.4 smoke test done 2026-12-08, Q2/Q3 decisions applied; next T6.5 weighted selection table). Changes are local, not committed yet
+**Current stage:** 6 – Provider and models (T6.4 in PR #8; T6.5 weighted selection table done 2026-12-08, PR stacked on #8). Next: stage 7 agent loop, after the work division is agreed
 **Last updated:** 2026-12-08
 **Key dates:** submission 2027-01-02 (Sat; plan targets 2027-01-01) · presentation 2027-01-03 · registration in groups xlsx (mandatory, ungraded) – not yet confirmed
 
@@ -46,6 +46,8 @@
   - Google key works although it does not start with AIza.
   - Decisions (Natan, 2026-12-08, per PG: ≥2 different tools per question, every calculation in a tool, tool signatures may change): `get_stock` gets an optional `skus` list and returns those items plus their total holding cost (TDD: 15 new tests seen failing first; 243 pass, ruff clean). Q2 now uses SKU-020; the SKU-017 version moved to the eval set as a false-premise edge case (project-definition §13, spec §8). spec §2 updated.
   - Re-run of Q2+Q3 only: both models pass both, Q3 via inventory_policy → get_stock(skus). Latest per question: Gemini 5/5, Groq 4/5 (Q5 misses on_order). Q3 reference is now the tool's own total 9,451.04 (earlier 9,451.05 summed rounded values).
+- Stage 6 / T6.5 (2026-12-08): `specs/model-selection.md` §6 – dated filter + weighted table S_i = Σ w_j·s_ij. Weights approved by Natan 2026-12-08: tool-calling reliability 0.45, integration/quotas 0.25, privacy 0.15, cost 0.15, autonomy 0. Result: Gemini 3.5 Flash-Lite 4.30, Groq gpt-oss-120b 3.90; NVIDIA backup, not scored (not smoke-tested).
+  - The reliability row is provisional (smoke, 5 questions); it is replaced by the stage 10 eval c/R with Wilson 95% and the table recomputed. Stated openly that weights were written after the smoke results were known.
 - Notifications: Natan asked (2026-12-07) for a desktop/phone notification at the end of every task – send PushNotification when a task finishes.
 
 ## Cross-check of stage 3 docs vs requirements-matrix.md
@@ -82,6 +84,7 @@
 - Planning docs go to `specs/` in the repo; `docs/` is reserved for the GitHub Pages landing page.
 
 ## Open questions (for the user)
+0. Work-division proposal (2026-12-08, waiting for names): member 2 – T7 agent loop + T10 eval; member 3 – T8 UI + T11 deploy + T12 landing; Natan – T9 injection/failure analysis, T13 report lead, reviews; all – video and presentation. Each member works from their own GitHub account.
 1. Names / GitHub usernames of the 3 members (for collaborators and A/B/C work division).
 2. Confirm when the project is registered in the groups xlsx (Natan will do it).
 - Resolved 2026-12-07: group of 3 (matches PG 3–4, contradiction C1 no longer relevant); UI language English; stock-vs-ROP chart uses synthetic `stock_history.csv` (D11).
