@@ -44,9 +44,19 @@ TOOL_SCHEMAS = [
     _fn(
         "get_stock",
         "Current stock: on hand, on order, unit cost and annual holding cost. "
-        "With sku: one item. Without sku: all items (max 50) and the total holding cost. "
+        "With sku: one item. With skus: only those items and their total holding cost. "
+        "With neither: all items (max 50) and the total holding cost. "
         "Use it to find an item's sku by name.",
-        {"sku": _SKU},
+        {
+            "sku": _SKU,
+            "skus": {
+                "type": "array",
+                "items": {"type": "string"},
+                "minItems": 1,
+                "description": "Several item ids, e.g. ['SKU-003', 'SKU-008']. "
+                "Returns those items and the sum of their annual holding cost.",
+            },
+        },
         [],
     ),
     _fn(

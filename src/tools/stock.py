@@ -24,12 +24,20 @@ def _row(item, stock_row) -> dict:
     }
 
 
-def get_stock(sku: str | None = None, *, data_dir: str | Path | None = None) -> dict:
+def get_stock(
+    sku: str | None = None,
+    skus: list[str] | None = None,
+    *,
+    data_dir: str | Path | None = None,
+) -> dict:
     """Stock on hand and on order, with annual holding cost.
 
-    With sku: one item. Without sku: all items (max 50 rows), plus the total
-    holding cost over all items. Errors are returned as {"error": ...}.
+    With sku: one item. With skus: only those items (max 50 rows) and their total
+    holding cost. With neither: all items and the total over all items.
+    Errors are returned as {"error": ...}.
     """
+    if sku is not None and skus is not None:
+        return {"error": "Give either sku (one item) or skus (a list), not both."}
     try:
         items = data.load_items(data_dir).set_index("sku", drop=False)
         stock = data.load_stock(data_dir).set_index("sku", drop=False)
@@ -47,7 +55,20 @@ def get_stock(sku: str | None = None, *, data_dir: str | Path | None = None) -> 
         row["annual_holding_cost"] = round(row["annual_holding_cost"], 2)
         return row
 
-    rows = [_row(items.loc[s], stock.loc[s]) for s in sorted(items.index) if s in stock.index]
+    selected = sorted(s for s in items.index if s in stock.index)
+    if skus is not None:
+        if not isinstance(skus, list) or not skus:
+            return {"error": "skus must be a non-empty list like ['SKU-003', 'SKU-008']."}
+        try:
+            wanted = {data.normalize_sku(s) for s in skus}
+        except ValueError:
+            return {"error": "Every sku in skus must be text like 'SKU-017'."}
+        unknown = sorted(wanted - set(selected))
+        if unknown:
+            return {"error": f"Unknown sku(s) {unknown}. Use get_stock() without sku to list SKUs."}
+        selected = sorted(wanted)
+
+    rows = [_row(items.loc[s], stock.loc[s]) for s in selected]
     total = sum(r["annual_holding_cost"] for r in rows)
     for r in rows:
         r["annual_holding_cost"] = round(r["annual_holding_cost"], 2)

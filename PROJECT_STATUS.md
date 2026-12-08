@@ -1,8 +1,8 @@
 # PROJECT_STATUS
 
 **Project:** Inventory Reorder Agent (Appendix A, idea #6 – inventory management and reorder)
-**Current stage:** 6 – Provider and models (T6.2 done, T6.3 model config done; waiting for user API keys for the T6.4 smoke test)
-**Last updated:** 2026-12-07
+**Current stage:** 6 – Provider and models (T6.4 smoke test done 2026-12-08, Q2/Q3 decisions applied; next T6.5 weighted selection table). Changes are local, not committed yet
+**Last updated:** 2026-12-08
 **Key dates:** submission 2027-01-02 (Sat; plan targets 2027-01-01) · presentation 2027-01-03 · registration in groups xlsx (mandatory, ungraded) – not yet confirmed
 
 ## Completed
@@ -40,6 +40,12 @@
 - Stage 6 / T6.3: `config/models.json` (2 models, no keys, limits + check date), `src/config.py` (`load_models` with validation, `get_model`, `get_api_key` env → Streamlit Secrets, `missing_key_message`, `load_dotenv` without a new dependency), `.env.example` (GOOGLE_API_KEY, GROQ_API_KEY, NVIDIA_API_KEY; OpenRouter removed). Tests first (`tests/test_config.py`, 38), seen failing at import. Branch `feature/model-config`, PR stacked on #6.
   - The old smoke check `'api_key"' not in text` failed on the real config because `"GROQ_API_KEY"` lowercased ends with `api_key"`. Changed it to `'"api_key"'` (a field named api_key); stronger key-value checks are in test_config.py. Not weakened: the new test also scans for key prefixes (sk-, gsk_, AIza, nvapi-).
   - Not yet exercised: the Streamlit Secrets path in a running app (covered with an injected mapping in tests; checked in stage 8/9).
+- Stage 6 / T6.4 (2026-12-08, run on Natan's Windows machine, Python 3.11.8 venv, keys in local .env): `eval/smoke_t64.py` (minimal tool loop, provisional prompt, write tool auto-cancelled) + raw results and `eval/results/smoke_t64_summary.md`. Not committed yet.
+  - c/R: Gemini 3.5 Flash-Lite 4/5 (M̄ 2.6); gpt-oss-120b on Groq 3/5 (M̄ 3.0, needs ~30 s between requests: with 2 s, 4/5 questions hit 429 – 8K TPM). purchase_requests.csv unchanged in all 16 runs.
+  - Q3 failed on both: no tool returns the holding-cost sum over reorder items, and the prompt forbids arithmetic (reference 9,451.05). Q2 premise is false in the data (SKU-017 does not need a reorder); both models said so. Both need a decision from Natan.
+  - Google key works although it does not start with AIza.
+  - Decisions (Natan, 2026-12-08, per PG: ≥2 different tools per question, every calculation in a tool, tool signatures may change): `get_stock` gets an optional `skus` list and returns those items plus their total holding cost (TDD: 15 new tests seen failing first; 243 pass, ruff clean). Q2 now uses SKU-020; the SKU-017 version moved to the eval set as a false-premise edge case (project-definition §13, spec §8). spec §2 updated.
+  - Re-run of Q2+Q3 only: both models pass both, Q3 via inventory_policy → get_stock(skus). Latest per question: Gemini 5/5, Groq 4/5 (Q5 misses on_order). Q3 reference is now the tool's own total 9,451.04 (earlier 9,451.05 summed rounded values).
 - Notifications: Natan asked (2026-12-07) for a desktop/phone notification at the end of every task – send PushNotification when a task finishes.
 
 ## Cross-check of stage 3 docs vs requirements-matrix.md
@@ -57,6 +63,7 @@
 - Gaps found and fixed in this pass: added an ongoing AI work log (J5/K4) and a code-understanding note (K6/L2) to task-plan.
 
 ## Tests / checks
+- 2026-12-08 T6.4 on Natan's machine: fresh clone, `pip install -r requirements-dev.txt` OK, `python data/generate.py` OK, `pytest` all passed. Smoke results above.
 - 2026-12-07 T6.3: `pytest` 228 passed (38 config + 190 earlier). First run: collection error (module missing) as expected. Then 1 failure in the old smoke test (see above), fixed. `ruff check` and `ruff format --check` passed.
 - 2026-12-07 T5.6: `pytest` 190 passed (32 draft_purchase_request + 24 registry + 134 earlier). First run of the new tests: collection error (modules missing) as expected. First run after implementing: circular import (see AI work log), fixed by moving the registry. `ruff check` flagged two lines >100 chars in registry.py – fixed; then ruff check/format passed.
 - 2026-12-07 T5.5: `pytest` 134 passed (30 inventory_policy + 104 earlier). First run: collection error (module missing) as expected. `ruff format` reflowed one long test line before the tests were committed; then ruff check/format passed.
