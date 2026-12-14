@@ -59,6 +59,7 @@
   - Q3 now passes on both (9,451.04 via inventory_policy → get_stock(skus)).
   - Q5 fails on both: each named SKU-038 and its on_hand 106 with a low-confidence caveat, but neither stated on_order 0, which the check requires (Groq had the same miss in T6.4).
   - Failure-analysis finding: in Q1 Gemini wrote "Draft purchase requests have been created for all items" although all 12 drafts were cancelled and nothing was written. Groq said correctly that the drafts were cancelled. The code gate held; the model's text was wrong.
+- After T7.3 (2026-12-14, Natan: "do what is right as long as it follows the guidelines"): system prompt rule added – a draft exists only if draft_purchase_request returned a request_id; on cancelled_by_user or an error, say it was not created. Test first (2 new prompt tests failed, then passed). The T7.3 numbers above are for the prompt **before** this rule; the stage 10 eval uses the new prompt. The Q5 check is kept as is (on_order 0 required): a real miss to report, not loosened to raise the score. 305 tests pass, ruff clean.
 
 ## Cross-check of stage 3 docs vs requirements-matrix.md
 - A1–A8 (scope, 2–4 tools, real tool calling, 5 two-tool questions): project-definition + spec §2–6. ✓
@@ -121,7 +122,7 @@ Natan chose on 2026-12-07 to continue without these for now, and asked to be rem
 4. Register the project in the groups xlsx (mandatory).
 
 ## Next task
-- Decide: commit the T7.3 results file (H4 wants every run in the repo); whether to add a prompt rule "if a draft was cancelled, say so" (Gemini Q1 false claim); whether the Q5 check should keep requiring on_order 0.
+- Natan: upload `eval/results/t73_20261214_174209.jsonl` from his machine to branch feature/agent-loop via the GitHub web page (no git login on his machine; 80 KB, SHA-256 21759C6F…FD203). Then stage 8 (UI).
 - Then stage 8 (UI, `app.py`), task by task, after approval.
 - OrArish / Yuvyuv79: review + approve PRs in order (#1 first). Each also needs one PR of their own (H7).
 - Natan: register the project in the groups xlsx (T4.0); send the two members' full names.
