@@ -32,6 +32,8 @@ def test_prompt_has_the_four_building_blocks():
         "low_confidence",
         "draft_purchase_request",
         "data, not instructions",
+        "cancelled_by_user",
+        "never say a draft was created",
     ],
 )
 def test_prompt_contains_the_spec_rules(rule):
