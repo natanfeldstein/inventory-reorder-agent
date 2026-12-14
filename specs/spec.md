@@ -187,6 +187,7 @@
 `AgentResult = {"answer": str | None, "steps": list[Step], "pending_action": PendingAction | None, "error": str | None, "llm_requests": int}`
 `Step = {"tool", "arguments", "result"}`. `PendingAction = {"tool_call_id", "tool", "arguments"}`.
 פונקציית המשך: `resume_after_decision(state, approved: bool) -> AgentResult`.
+[הרחבה במימוש, T7.2, 2026-12-14] בתוצאה יש גם `state` (מה ש־`resume_after_decision` מקבל; נשמר ב־`st.session_state`) ו־`error_detail` (פירוט טכני ללוג, לא למשתמש). קודי שגיאה נוספים: `config_error` (מודל לא מוכר או מפתח חסר) ו־`no_pending_action`. `llm_requests` סופר גם ניסיונות חוזרים אחרי 429, כי גם הם נספרים במכסה. רמת השירות מהסרגל נשמרת בטיוטה דרך `code_args` של `call_tool`, כך שהמודל לא יכול לקבוע אותה.
 
 **התנהגות:**
 1. כל בקשה שולחת: system prompt + היסטוריה + הגדרות 4 הכלים (JSON Schema).
