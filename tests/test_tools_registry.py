@@ -132,6 +132,26 @@ def test_write_tool_runs_with_approval(pr_data):
     assert _count(pr_data) == 1
 
 
+def test_code_args_reach_the_write_tool(pr_data):
+    args = {"sku": "SKU-A", "qty": 5, "reason": "ok"}
+    call_tool(
+        "draft_purchase_request",
+        args,
+        approved=True,
+        data_dir=pr_data,
+        code_args={"service_level": 0.99},
+    )
+    rows = pd.read_csv(pr_data / "purchase_requests.csv")
+    assert rows.iloc[0]["service_level"] == 0.99
+
+
+def test_model_cannot_pass_service_level_to_the_write_tool(pr_data):
+    args = {"sku": "SKU-A", "qty": 5, "reason": "ok", "service_level": 0.99}
+    result = call_tool("draft_purchase_request", args, approved=True, data_dir=pr_data)
+    assert set(result) == {"error"}
+    assert _count(pr_data) == 0
+
+
 def test_get_stock_schema_has_skus_list():
     props = _schema("get_stock")["function"]["parameters"]["properties"]
     assert props["skus"]["type"] == "array"
