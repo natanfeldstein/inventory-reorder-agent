@@ -1,7 +1,7 @@
 # PROJECT_STATUS
 
 **Project:** Inventory Reorder Agent (Appendix A, idea #6 – inventory management and reorder)
-**Current stage:** 7 – Agent loop (T7.1 + T7.2 done 2026-12-14, PR stacked on #10; T7.3 live run on Natan's machine is next)
+**Current stage:** 7 – Agent loop (T7.1–T7.3 done 2026-12-14, PR #11 stacked on #10). Next: stage 8 UI, after approval
 **Last updated:** 2026-12-14
 **Key dates:** submission 2027-01-02 (Sat; plan targets 2027-01-01) · presentation 2027-01-03 · registration in groups xlsx (mandatory, ungraded) – not yet confirmed
 
@@ -54,7 +54,11 @@
 - 2026-12-14: GitHub check – collaborators `OrArish` and `Yuvyuv79` (write) joined; branch protection set on `main` with Natan's go-ahead (require PR + 1 approving review; admins not enforced, no force pushes, no deletion).
 - Natan's decision (2026-12-14): Natan builds the project; OrArish and Yuvyuv79 take part only where project-guidelines.pdf requires it (see "What the guidelines require from each member" below).
 - Stage 7 / T7.1 + T7.2 (2026-12-14): `src/prompts.py` (`build_system_prompt(service_level)`, the 4 building blocks from spec §6) and `src/agent.py` (`run_agent`, `resume_after_decision`, MAX_STEPS 8, 429 retry after 2 s and 4 s, `llm_requests`, `ERROR_MESSAGES`). Tests first: `tests/test_agent_loop.py` (35) + `tests/test_prompts.py` (9) with a stub client in conftest (`StubLLM`, real openai message types); seen failing at import, then implemented. `call_tool` got `code_args` so the sidebar service level reaches the draft without the model setting it (2 new registry tests, one seen failing first). spec §6 notes the extra result keys (`state`, `error_detail`) and codes (`config_error`, `no_pending_action`). Branch `feature/agent-loop`, PR stacked on #10.
-  - Not yet checked against a real provider (T7.3: needs Natan's keys on his machine).
+- Stage 7 / T7.3 (2026-12-14, Natan's machine via Remote Control, keys from local .env, never shown): `eval/run_t73.py` runs Q1–Q5 through `run_agent`, cancels every draft, paces requests (Gemini 7 s, Groq 30 s). Results file `eval/results/t73_20261214_174209.jsonl` is on Natan's machine, not committed yet. pytest there: 303 passed.
+  - c/R: Gemini 3.5 Flash-Lite 4/5 (M = 3, 2, 3, 2, 4); gpt-oss-120b on Groq 4/5 (M = 5, 3, 3, 3, 2). All runs: error none, purchase_requests.csv unchanged.
+  - Q3 now passes on both (9,451.04 via inventory_policy → get_stock(skus)).
+  - Q5 fails on both: each named SKU-038 and its on_hand 106 with a low-confidence caveat, but neither stated on_order 0, which the check requires (Groq had the same miss in T6.4).
+  - Failure-analysis finding: in Q1 Gemini wrote "Draft purchase requests have been created for all items" although all 12 drafts were cancelled and nothing was written. Groq said correctly that the drafts were cancelled. The code gate held; the model's text was wrong.
 
 ## Cross-check of stage 3 docs vs requirements-matrix.md
 - A1–A8 (scope, 2–4 tools, real tool calling, 5 two-tool questions): project-definition + spec §2–6. ✓
@@ -117,7 +121,7 @@ Natan chose on 2026-12-07 to continue without these for now, and asked to be rem
 4. Register the project in the groups xlsx (mandatory).
 
 ## Next task
-- T7.3 (Natan's machine, keys in .env): one manual run of Q1–Q5 through `run_agent` for each model; record the real results in the PR. I can write a small script for it.
+- Decide: commit the T7.3 results file (H4 wants every run in the repo); whether to add a prompt rule "if a draft was cancelled, say so" (Gemini Q1 false claim); whether the Q5 check should keep requiring on_order 0.
 - Then stage 8 (UI, `app.py`), task by task, after approval.
 - OrArish / Yuvyuv79: review + approve PRs in order (#1 first). Each also needs one PR of their own (H7).
 - Natan: register the project in the groups xlsx (T4.0); send the two members' full names.
