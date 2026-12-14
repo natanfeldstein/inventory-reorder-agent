@@ -124,8 +124,13 @@ def call_tool(
     *,
     approved: bool = False,
     data_dir: str | Path | None = None,
+    code_args: dict | None = None,
 ) -> dict:
-    """Run a tool by name with model-supplied arguments. Errors come back as {"error"}."""
+    """Run a tool by name with model-supplied arguments. Errors come back as {"error"}.
+
+    code_args are added by our code after the model's arguments are checked (e.g. the
+    sidebar service level for draft_purchase_request), so the model cannot set them.
+    """
     if name not in TOOLS:
         return {"error": f"Unknown tool '{name}'. Available tools: {', '.join(TOOLS)}."}
     if not isinstance(arguments, dict):
@@ -136,7 +141,7 @@ def call_tool(
     if name in WRITE_TOOLS and not approved:
         return {"error": f"{name} needs the user's approval before it runs."}
     try:
-        return TOOLS[name](**arguments, data_dir=data_dir)
+        return TOOLS[name](**arguments, **(code_args or {}), data_dir=data_dir)
     except TypeError:
         required = ", ".join(_REQUIRED[name])
         return {"error": f"Missing argument(s) for {name}. Required: {required}."}
