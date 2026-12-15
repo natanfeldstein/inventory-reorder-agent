@@ -1,9 +1,13 @@
-"""UI helpers for app.py that need no Streamlit (spec §7): example questions and messages.
+"""UI helpers for app.py that need no Streamlit (spec §7): examples, messages, steps, tables.
 
 Kept apart from app.py so they are easy to test and to read.
 """
 
 from __future__ import annotations
+
+import json
+
+import pandas as pd
 
 from src.agent import ERROR_MESSAGES
 
@@ -28,3 +32,32 @@ def error_message(result: dict) -> str:
     if code == "config_error" and result.get("error_detail"):
         return result["error_detail"]
     return ERROR_MESSAGES.get(code, UNEXPECTED_ERROR)
+
+
+def chat_history(messages: list[dict]) -> list[dict]:
+    """The history sent to the agent: role and content only.
+
+    The UI keeps each answer's steps next to it (U3), but the model must not receive them.
+    """
+    return [{"role": m["role"], "content": m["content"]} for m in messages]
+
+
+def step_json(value) -> str:
+    """Arguments or a result as indented JSON for the steps expander (U3)."""
+    return json.dumps(value, indent=2, ensure_ascii=False)
+
+
+def tables_from_steps(steps: list[dict]) -> list[tuple[str, pd.DataFrame]]:
+    """One table for each non-empty list of records in a tool result (U4).
+
+    The table shows the tool's own numbers as they are. Nothing is computed here.
+    """
+    tables = []
+    for step in steps:
+        result = step.get("result")
+        if not isinstance(result, dict):
+            continue
+        for key, value in result.items():
+            if value and isinstance(value, list) and all(isinstance(v, dict) for v in value):
+                tables.append((f"{step['tool']} · {key}", pd.DataFrame(value)))
+    return tables

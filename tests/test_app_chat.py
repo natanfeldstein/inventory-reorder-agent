@@ -151,3 +151,75 @@ def test_failed_turn_is_not_added_to_the_history(calls):
     at.chat_input[0].set_value("first").run()
     at.chat_input[0].set_value("second").run()
     assert calls["args"][1]["messages"] == [{"role": "user", "content": "second"}]
+
+
+# --- T8.2: agent steps expander and tables (U3, U4) ---
+
+STEPS = [
+    {
+        "tool": "inventory_policy",
+        "arguments": {"service_level": 0.95},
+        "result": {
+            "reorder_items": [
+                {"sku": "SKU-003", "recommended_qty": 161},
+                {"sku": "SKU-008", "recommended_qty": 90},
+            ],
+            "count": 2,
+        },
+    },
+    {
+        "tool": "get_demand_stats",
+        "arguments": {"sku": "SKU-020", "days": 90},
+        "result": {"sku": "SKU-020", "mean_daily_demand": 4.21},
+    },
+]
+
+
+def _with_steps(answer, steps):
+    result = _result(answer=answer)
+    result["steps"] = steps
+    return result
+
+
+def test_each_answer_has_an_agent_steps_expander_with_tool_args_and_result(calls):
+    calls["replies"] = [_with_steps("Order SKU-003.", STEPS)]
+    at = _app()
+    at.chat_input[0].set_value("What to order?").run()
+    assert not at.exception
+    expanders = [e for e in at.expander if e.label.startswith("Agent steps")]
+    assert len(expanders) == 1
+    assert "2" in expanders[0].label
+    codes = [c.value for c in expanders[0].code]
+    assert len(codes) == 4  # arguments + result for each of the 2 steps
+    assert '"service_level": 0.95' in codes[0]
+    assert "SKU-003" in codes[1]
+    assert '"days": 90' in codes[2]
+    shown = " ".join(m.value for m in expanders[0].markdown)
+    assert "inventory_policy" in shown and "get_demand_stats" in shown
+
+
+def test_list_result_is_also_shown_as_a_table(calls):
+    calls["replies"] = [_with_steps("Order SKU-003.", STEPS)]
+    at = _app()
+    at.chat_input[0].set_value("What to order?").run()
+    assert len(at.dataframe) == 1
+    frame = at.dataframe[0].value
+    assert list(frame["sku"]) == ["SKU-003", "SKU-008"]
+
+
+def test_answer_without_steps_has_no_expander_or_table(calls):
+    calls["replies"] = [_result(answer="Hello.")]
+    at = _app()
+    at.chat_input[0].set_value("hi").run()
+    assert not [e for e in at.expander if e.label.startswith("Agent steps")]
+    assert len(at.dataframe) == 0
+
+
+def test_steps_stay_with_their_answer_and_are_not_sent_to_the_model(calls):
+    calls["replies"] = [_with_steps("first", STEPS), _result(answer="second")]
+    at = _app()
+    at.chat_input[0].set_value("q1").run()
+    at.chat_input[0].set_value("q2").run()
+    assert calls["args"][1]["messages"][1] == {"role": "assistant", "content": "first"}
+    assert len([e for e in at.expander if e.label.startswith("Agent steps")]) == 1
+    assert len(at.dataframe) == 1
