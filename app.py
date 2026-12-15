@@ -1,6 +1,7 @@
 """Streamlit UI for the Inventory Reorder Agent (spec §7).
 
 T8.1: chat with history, New chat, 4 example questions, spinner and friendly errors (U1, U2, U7).
+T8.2: an "Agent steps" expander for each answer and tables from list results (U3, U4).
 Business numbers never come from this file: the agent and the tools compute them.
 """
 
@@ -11,7 +12,14 @@ import streamlit as st
 from src import agent
 from src.config import load_dotenv, load_models
 from src.data import ensure_data
-from src.ui import EXAMPLE_QUESTIONS, UNEXPECTED_ERROR, error_message
+from src.ui import (
+    EXAMPLE_QUESTIONS,
+    UNEXPECTED_ERROR,
+    chat_history,
+    error_message,
+    step_json,
+    tables_from_steps,
+)
 
 DEFAULT_SERVICE_LEVEL = 0.95  # the sidebar choice comes in T8.4 (U11)
 
@@ -37,7 +45,7 @@ def _ask(question: str, model_key: str) -> None:
     st.session_state.last_error = None
     try:
         with st.spinner("Thinking..."):
-            result = agent.run_agent(history, model_key, DEFAULT_SERVICE_LEVEL)
+            result = agent.run_agent(chat_history(history), model_key, DEFAULT_SERVICE_LEVEL)
     except Exception:  # noqa: BLE001 - U7: never show a traceback
         st.session_state.last_error = (question, UNEXPECTED_ERROR)
         return
@@ -49,8 +57,26 @@ def _ask(question: str, model_key: str) -> None:
         st.session_state.pending = result
         return
     st.session_state.messages = history + [
-        {"role": "assistant", "content": result.get("answer") or ""}
+        {
+            "role": "assistant",
+            "content": result.get("answer") or "",
+            "steps": result.get("steps") or [],
+        }
     ]
+
+
+def _show_steps(steps: list[dict]) -> None:
+    """U3: every tool call with its arguments and result. U4: lists also as tables."""
+    with st.expander(f"Agent steps ({len(steps)})"):
+        for number, step in enumerate(steps, start=1):
+            st.markdown(f"**{number}. `{step['tool']}`**")
+            st.caption("Arguments")
+            st.code(step_json(step["arguments"]), language="json")
+            st.caption("Result")
+            st.code(step_json(step["result"]), language="json")
+    for title, table in tables_from_steps(steps):
+        st.caption(title)
+        st.dataframe(table, hide_index=True)
 
 
 if "messages" not in st.session_state:
@@ -84,6 +110,8 @@ if question:
 for message in st.session_state.messages:
     with st.chat_message(message["role"]):
         st.markdown(message["content"])
+        if message.get("steps"):
+            _show_steps(message["steps"])
 
 if st.session_state.pending:
     st.info("The agent wants to create a draft purchase request. Approval is added in T8.3.")
