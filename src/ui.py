@@ -37,6 +37,8 @@ ORDER_COLUMNS = [
     "Reason",
 ]
 
+CHART_DAYS = 180  # U10: the charts show the last 180 days
+
 UNEXPECTED_ERROR = "Something went wrong while answering. Please try again or start a new chat."
 
 
@@ -135,3 +137,30 @@ def create_drafts(table: pd.DataFrame, service_level: float, *, data_dir=None) -
         )
         results.append({"sku": row["SKU"], **result})
     return results
+
+
+def stock_chart_data(history: pd.DataFrame, item: dict, days: int = CHART_DAYS) -> pd.DataFrame:
+    """U10 chart 1: end-of-day stock with the policy's ROP and safety stock as flat lines.
+
+    history comes from data.load_stock_history; ROP and safety stock are inventory_policy's
+    numbers for the chosen service level. On hand + on order is the line the spec asks for.
+    """
+    recent = history.sort_values("date").tail(days)
+    return pd.DataFrame(
+        {
+            "On hand": recent["on_hand"].to_numpy(),
+            "On hand + on order": (recent["on_hand"] + recent["on_order"]).to_numpy(),
+            "ROP": item["reorder_point"],
+            "Safety stock": item["safety_stock"],
+        },
+        index=pd.DatetimeIndex(recent["date"], name="date"),
+    )
+
+
+def demand_chart_data(demand: pd.DataFrame, sku: str, days: int = CHART_DAYS) -> pd.DataFrame:
+    """U10 chart 2: daily demand of one item from demand.csv, last `days` days."""
+    rows = demand[demand["sku"] == sku].sort_values("date").tail(days)
+    return pd.DataFrame(
+        {"Daily demand": rows["qty"].to_numpy()},
+        index=pd.DatetimeIndex(rows["date"], name="date"),
+    )

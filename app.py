@@ -5,6 +5,7 @@ T8.2: an "Agent steps" expander for each answer and tables from list results (U3
 T8.3: an Approve / Cancel card before every write; only Approve runs the write tool (U5).
 T8.4: sidebar with the model (U6) and the service level 90/95/99% (U11).
 T8.5: "To order today" table with checkboxes and "Create draft orders" (U9, U12).
+T8.6: item select with a stock chart (ROP / safety stock lines) and a demand chart (U10).
 Business numbers never come from this file: the agent and the tools compute them.
 """
 
@@ -12,7 +13,7 @@ from __future__ import annotations
 
 import streamlit as st
 
-from src import agent
+from src import agent, data
 from src.config import load_dotenv, load_models
 from src.data import ensure_data
 from src.prompts import SERVICE_LEVELS
@@ -23,11 +24,13 @@ from src.ui import (
     UNEXPECTED_ERROR,
     chat_history,
     create_drafts,
+    demand_chart_data,
     error_message,
     level_label,
     model_caption,
     order_table,
     step_json,
+    stock_chart_data,
     tables_from_steps,
 )
 
@@ -75,6 +78,29 @@ def _order_section(service_level: float) -> None:
             st.success(f"{result['request_id']}: draft for {result['sku']}, {result['qty']} units")
         else:
             st.error(f"{result['sku']}: {result['error']}")
+
+
+def _item_section(service_level: float) -> None:
+    """U10, U11: one item's stock against ROP and safety stock, and its daily demand."""
+    st.subheader("Item details")
+    items = data.load_items()
+    names = dict(zip(items["sku"], items["name"], strict=True))
+    sku = st.selectbox("Item", list(names), format_func=lambda k: f"{k} · {names[k]}")
+    item = call_tool("inventory_policy", {"sku": sku, "service_level": service_level})
+    if "error" in item:
+        st.error(f"{sku}: {item['error']}")
+        return
+    st.caption(
+        f"At a {level_label(service_level)} service level: ROP {item['reorder_point']}, "
+        f"safety stock {item['safety_stock']}, recommended order {item['recommended_qty']}. "
+        "From inventory_policy."
+    )
+    if item.get("low_confidence"):
+        st.warning(f"{sku}: {item['reason']}")
+    st.write("**Stock over time**")
+    st.line_chart(stock_chart_data(data.load_stock_history(sku), item))
+    st.write("**Daily demand**")
+    st.bar_chart(demand_chart_data(data.load_demand(), sku))
 
 
 def _reset_chat() -> None:
@@ -232,3 +258,5 @@ if st.session_state.last_error:
 
 st.divider()
 _order_section(service_level)
+st.divider()
+_item_section(service_level)
