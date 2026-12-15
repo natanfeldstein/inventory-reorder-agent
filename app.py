@@ -136,9 +136,11 @@ waiting = st.session_state.pending is not None
 
 with st.sidebar:
     st.header("Settings")
-    labels = {m.label: m for m in models}
-    chosen = st.selectbox("Model", list(labels), index=0, disabled=waiting)
-    model = labels[chosen]
+    by_key = {m.key: m for m in models}  # keys are unique (load_models checks); labels may not be
+    chosen = st.selectbox(
+        "Model", list(by_key), index=0, format_func=lambda k: by_key[k].label, disabled=waiting
+    )
+    model = by_key[chosen]
     st.caption(model_caption(model))
     level_names = [level_label(level) for level in SERVICE_LEVELS]
     picked = st.radio(
