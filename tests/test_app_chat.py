@@ -175,6 +175,11 @@ STEPS = [
 ]
 
 
+def _step_tables(at):
+    """Tables under answers only; the "To order today" table (T8.5) is always on the page."""
+    return [d for d in at.dataframe if "Recommended qty" not in d.value.columns]
+
+
 def _with_steps(answer, steps):
     result = _result(answer=answer)
     result["steps"] = steps
@@ -202,8 +207,8 @@ def test_list_result_is_also_shown_as_a_table(calls):
     calls["replies"] = [_with_steps("Order SKU-003.", STEPS)]
     at = _app()
     at.chat_input[0].set_value("What to order?").run()
-    assert len(at.dataframe) == 1
-    frame = at.dataframe[0].value
+    assert len(_step_tables(at)) == 1
+    frame = _step_tables(at)[0].value
     assert list(frame["sku"]) == ["SKU-003", "SKU-008"]
 
 
@@ -212,7 +217,7 @@ def test_answer_without_steps_has_no_expander_or_table(calls):
     at = _app()
     at.chat_input[0].set_value("hi").run()
     assert not [e for e in at.expander if e.label.startswith("Agent steps")]
-    assert len(at.dataframe) == 0
+    assert len(_step_tables(at)) == 0
 
 
 def test_steps_stay_with_their_answer_and_are_not_sent_to_the_model(calls):
@@ -222,4 +227,4 @@ def test_steps_stay_with_their_answer_and_are_not_sent_to_the_model(calls):
     at.chat_input[0].set_value("q2").run()
     assert calls["args"][1]["messages"][1] == {"role": "assistant", "content": "first"}
     assert len([e for e in at.expander if e.label.startswith("Agent steps")]) == 1
-    assert len(at.dataframe) == 1
+    assert len(_step_tables(at)) == 1

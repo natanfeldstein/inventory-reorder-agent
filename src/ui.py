@@ -11,6 +11,7 @@ import pandas as pd
 
 from src.agent import ERROR_MESSAGES
 from src.config import ModelConfig
+from src.tools.registry import call_tool
 
 # U2: 4 example buttons = Q1, Q2, Q3, Q5 from project-definition §12.
 EXAMPLE_QUESTIONS = (
@@ -22,6 +23,19 @@ EXAMPLE_QUESTIONS = (
 )
 
 DEFAULT_SERVICE_LEVEL = 0.95  # U11: the sidebar starts here (spec §2)
+
+# U9: columns of the "To order today" table, in order. Only "Create" can be edited.
+ORDER_COLUMNS = [
+    "Create",
+    "⚠",
+    "SKU",
+    "Name",
+    "On hand",
+    "On order",
+    "ROP",
+    "Recommended qty",
+    "Reason",
+]
 
 UNEXPECTED_ERROR = "Something went wrong while answering. Please try again or start a new chat."
 
@@ -79,3 +93,45 @@ def model_caption(model: ModelConfig) -> str:
     if model.limits_checked:
         parts.append(f"checked {model.limits_checked}")
     return " · ".join(parts)
+
+
+def order_table(policy: dict) -> pd.DataFrame:
+    """U9: the items inventory_policy says to reorder, as it returned them. Nothing is computed.
+
+    Rows start unchecked, because checking a row and clicking the button is the approval (U12).
+    Items with a short history are marked ⚠.
+    """
+    rows = [
+        {
+            "Create": False,
+            "⚠": "⚠" if item.get("low_confidence") else "",
+            "SKU": item["sku"],
+            "Name": item.get("name", ""),
+            "On hand": item.get("on_hand"),
+            "On order": item.get("on_order"),
+            "ROP": item.get("reorder_point"),
+            "Recommended qty": item.get("recommended_qty"),
+            "Reason": item.get("reason", ""),
+        }
+        for item in policy.get("reorder_items") or []
+    ]
+    return pd.DataFrame(rows, columns=ORDER_COLUMNS)
+
+
+def create_drafts(table: pd.DataFrame, service_level: float, *, data_dir=None) -> list[dict]:
+    """U12: one draft_purchase_request for each checked row, through the same gated registry.
+
+    The click on "Create draft orders" is the approval, so approved=True is passed here only.
+    Each result is the tool's own answer (request_id or error) with the row's SKU.
+    """
+    results = []
+    for _, row in table[table["Create"].astype(bool)].iterrows():
+        result = call_tool(
+            "draft_purchase_request",
+            {"sku": row["SKU"], "qty": int(row["Recommended qty"]), "reason": row["Reason"]},
+            approved=True,
+            data_dir=data_dir,
+            code_args={"service_level": service_level},
+        )
+        results.append({"sku": row["SKU"], **result})
+    return results
