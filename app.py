@@ -3,6 +3,7 @@
 T8.1: chat with history, New chat, 4 example questions, spinner and friendly errors (U1, U2, U7).
 T8.2: an "Agent steps" expander for each answer and tables from list results (U3, U4).
 T8.3: an Approve / Cancel card before every write; only Approve runs the write tool (U5).
+T8.4: sidebar with the model (U6) and the service level 90/95/99% (U11).
 Business numbers never come from this file: the agent and the tools compute them.
 """
 
@@ -13,16 +14,18 @@ import streamlit as st
 from src import agent
 from src.config import load_dotenv, load_models
 from src.data import ensure_data
+from src.prompts import SERVICE_LEVELS
 from src.ui import (
+    DEFAULT_SERVICE_LEVEL,
     EXAMPLE_QUESTIONS,
     UNEXPECTED_ERROR,
     chat_history,
     error_message,
+    level_label,
+    model_caption,
     step_json,
     tables_from_steps,
 )
-
-DEFAULT_SERVICE_LEVEL = 0.95  # the sidebar choice comes in T8.4 (U11)
 
 st.set_page_config(page_title="Inventory Reorder Agent", page_icon="📦")
 load_dotenv()
@@ -40,13 +43,13 @@ def _reset_chat() -> None:
     st.session_state.pending = None
 
 
-def _ask(question: str, model_key: str) -> None:
+def _ask(question: str, model_key: str, service_level: float) -> None:
     """Send the question with the chat history. Only successful turns join the history."""
     history = st.session_state.messages + [{"role": "user", "content": question}]
     st.session_state.last_error = None
     try:
         with st.spinner("Thinking..."):
-            result = agent.run_agent(chat_history(history), model_key, DEFAULT_SERVICE_LEVEL)
+            result = agent.run_agent(chat_history(history), model_key, service_level)
     except Exception:  # noqa: BLE001 - U7: never show a traceback
         result = None
     _finish_turn(question, history, result)
@@ -129,17 +132,35 @@ try:
 except Exception:  # noqa: BLE001
     st.error("The app could not load its data or model list. Check the deployment files.")
     st.stop()
-model_key = models[0].key
+waiting = st.session_state.pending is not None
+
+with st.sidebar:
+    st.header("Settings")
+    labels = {m.label: m for m in models}
+    chosen = st.selectbox("Model", list(labels), index=0, disabled=waiting)
+    model = labels[chosen]
+    st.caption(model_caption(model))
+    level_names = [level_label(level) for level in SERVICE_LEVELS]
+    picked = st.radio(
+        "Service level",
+        level_names,
+        index=SERVICE_LEVELS.index(DEFAULT_SERVICE_LEVEL),
+        disabled=waiting,
+        help="Chance of not running out during the lead time. Applies to the next question.",
+    )
+    service_level = SERVICE_LEVELS[level_names.index(picked)]
+    if waiting:
+        st.caption("Approve or cancel the draft first.")
 
 st.title("📦 Inventory Reorder Agent")
 st.caption("Ask what to reorder today and how much. Numbers come from the tools, not the model.")
 
 if st.button("New chat"):
     _reset_chat()
+    st.rerun()  # draw the page again without the old card or locks
 
 st.write("**Try an example:**")
 example = None
-waiting = st.session_state.pending is not None
 for question in EXAMPLE_QUESTIONS:
     if st.button(question, width="stretch", disabled=waiting):
         example = question
@@ -147,7 +168,7 @@ for question in EXAMPLE_QUESTIONS:
 typed = st.chat_input("Ask about stock, demand or reorders", disabled=waiting)
 question = typed or example
 if question:
-    _ask(question, model_key)
+    _ask(question, model.key, service_level)
     if st.session_state.pending:
         st.rerun()  # draw the page again with the question box locked until the user decides
 
