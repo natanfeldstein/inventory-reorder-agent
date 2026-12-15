@@ -1,7 +1,7 @@
 # PROJECT_STATUS
 
 **Project:** Inventory Reorder Agent (Appendix A, idea #6 – inventory management and reorder)
-**Current stage:** 8 – UI. T8.1 (PR #12) and T8.2 (PR on feature/ui-steps) done 2026-12-15; T8.3 next, after approval
+**Current stage:** 8 – UI. T8.1 (PR #12), T8.2 (PR #13) and T8.3 (PR on feature/ui-approval) done 2026-12-15; T8.4 next, after approval
 **Last updated:** 2026-12-15
 **Key dates:** submission 2027-01-02 (Sat; plan targets 2027-01-01) · presentation 2027-01-03 · registration in groups xlsx (mandatory, ungraded) – not yet confirmed
 
@@ -62,6 +62,7 @@
 - After T7.3 (2026-12-14, Natan: "do what is right as long as it follows the guidelines"): system prompt rule added – a draft exists only if draft_purchase_request returned a request_id; on cancelled_by_user or an error, say it was not created. Test first (2 new prompt tests failed, then passed). The T7.3 numbers above are for the prompt **before** this rule; the stage 10 eval uses the new prompt. The Q5 check is kept as is (on_order 0 required): a real miss to report, not loosened to raise the score. 305 tests pass, ruff clean.
 - T8.1 (2026-12-15, `feature/ui-chat`, PR #12 stacked on #11): `app.py` chat with history, New chat, 4 example buttons (Q1, Q2, Q3, Q5), spinner, friendly errors with no traceback (U1, U2, U7). A failed turn is not added to the history. Model = first in models.json and service level 0.95 until the sidebar (T8.4). 12 AppTest tests with a fake run_agent.
 - T8.2 (2026-12-15, `feature/ui-steps`, stacked on `feature/ui-chat`): every answer has an "Agent steps (N)" expander with each tool, its arguments (JSON) and its result (JSON) (U3). Every non-empty list of records in a tool result is also shown as a table under the answer (U4); the table shows the tool's numbers as they are, nothing is computed in the UI. Steps stay with their answer in the session, and only role and content are sent back to the model. Tests first: 6 helper tests + 4 AppTest tests (collection error and 3 failures before the code, as expected).
+- T8.3 (2026-12-15, `feature/ui-approval`, stacked on `feature/ui-steps`): when the agent asks for draft_purchase_request, the app shows a card with the tool, SKU, quantity and reason, and Approve / Cancel buttons (U5). Only Approve calls resume_after_decision(state, True), which runs the write tool; Cancel sends cancelled_by_user to the model. While the card waits, the question box and the example buttons are locked. Several drafts in one reply get one card each. An error after the decision shows the friendly message and drops the turn. Tests first: 6 AppTest tests that run the real agent loop with a stub LLM and a temporary data folder, and check purchase_requests.csv itself (Cancel leaves the file byte-for-byte the same; Approve adds exactly one row). All 6 failed before the code.
 
 ## Cross-check of stage 3 docs vs requirements-matrix.md
 - A1–A8 (scope, 2–4 tools, real tool calling, 5 two-tool questions): project-definition + spec §2–6. ✓
@@ -78,6 +79,7 @@
 - Gaps found and fixed in this pass: added an ongoing AI work log (J5/K4) and a code-understanding note (K6/L2) to task-plan.
 
 ## Tests / checks
+- 2026-12-15 T8.3: `pytest` 333 passed (6 new + 327 earlier). `ruff check` and `ruff format --check` passed.
 - 2026-12-15 T8.2: `pytest` 327 passed (10 new + 317 earlier, including the 12 T8.1 UI tests). `ruff check` and `ruff format --check` passed.
 - 2026-12-14 T7.1–T7.2 (Python 3.11.18 venv): `pytest` 303 passed (44 new agent/prompt + 2 new registry + 257 earlier). First run of the new tests: collection error (modules missing) as expected; the code_args registry test failed against the old registry (TypeError) as expected. `ruff check` and `ruff format --check` passed.
 - 2026-12-08 T6.4 on Natan's machine: fresh clone, `pip install -r requirements-dev.txt` OK, `python data/generate.py` OK, `pytest` all passed. Smoke results above.
@@ -90,6 +92,7 @@
 - 2026-12-07, Python 3.11.18 venv: `pip install -r requirements-dev.txt` OK; `ruff check .` passed; `ruff format --check .` first failed on tests/test_smoke.py (quote style), fixed, then passed; `pytest` 2 passed.
 
 ## Decisions
+- Lecture 9 (testing, 2026-12-15 transcript): no new project requirement (project-guidelines.pdf has none on tests). Our practice already matches it: TDD red then green with tests in a separate commit (so the diff shows the tests were not changed to pass), a stub/spy LLM for provider failures, and the eval set kept apart from unit tests. Added T10.6 coverage.
 - **GitHub account (standing rule from Natan, 2026-12-07):** all GitHub work for this project (repo owner, commits, PRs, assignee/reviewer on Natan's side) uses the account `natanfeldstein`, unless Natan says otherwise. Other members use their own accounts for their own work.
 - `project-guidelines.pdf` wins over transcripts where they conflict (group size, video length, names on landing page, dates).
 - English UI (D10) – confirmed by user 2026-12-07.
@@ -126,6 +129,7 @@ Natan chose on 2026-12-07 to continue without these for now, and asked to be rem
 
 ## Next task
 - ✅ 2026-12-15: `eval/results/t73_20261214_174209.jsonl` committed to feature/agent-loop (commit a626a5c). Rebuilt byte-for-byte (lines 1–5 from the real tools; lines 6–10 from raw ASCII read on Natan's machine) and checked: the file on GitHub has 80,918 bytes and SHA-256 21759C6F…FD203, the same as the original.
-- Stage 8: T8.3 (Approve/Cancel card + test that Cancel writes nothing), T8.4 (sidebar), T8.5, T8.6 – task by task, after approval.
+- Stage 8: T8.4 (sidebar: model + service level), T8.5, T8.6 – task by task, after approval.
+- Stage 10 now includes T10.6: code coverage with pytest-cov (lines + branches), added 2026-12-15 with Natan's approval after lecture 9.
 - OrArish / Yuvyuv79: review + approve PRs in order (#1 first). Each also needs one PR of their own (H7).
 - Natan: register the project in the groups xlsx (T4.0); send the two members' full names.
