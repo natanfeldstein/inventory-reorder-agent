@@ -34,8 +34,13 @@ def _validate_qty(qty: object) -> int:
 def _next_id(path: Path) -> str:
     if not path.exists() or path.stat().st_size == 0:
         return "PR-0001"
-    ids = pd.read_csv(path, usecols=["request_id"])["request_id"].dropna().astype(str)
-    numbers = [int(i.split("-")[1]) for i in ids if i.startswith("PR-")]
+    existing = pd.read_csv(path, dtype=str)
+    if list(existing.columns) != PR_COLUMNS:
+        raise ValueError("unexpected columns")
+    ids = existing["request_id"].dropna()
+    if not ids.str.fullmatch(r"PR-\d{4,}").all():
+        raise ValueError("unexpected request_id")
+    numbers = [int(i.split("-")[1]) for i in ids]
     return f"PR-{max(numbers, default=0) + 1:04d}"
 
 

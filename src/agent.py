@@ -89,6 +89,9 @@ def resume_after_decision(state: dict, approved: bool, llm_client: Any = None) -
     pending = state.get("pending")
     if not pending:
         return _result(state, error="no_pending_action")
+    client, detail = _client(state["model_key"], llm_client)
+    if client is None:  # check before the write, so a draft is never left behind unreported
+        return _result(state, error="config_error", detail=detail)
     state["pending"] = None
     state["queue"].pop(0)
     if approved:
@@ -102,9 +105,6 @@ def resume_after_decision(state: dict, approved: bool, llm_client: Any = None) -
     else:
         result = dict(CANCELLED)
     _observe(state, pending["tool_call_id"], pending["tool"], pending["arguments"], result)
-    client, detail = _client(state["model_key"], llm_client)
-    if client is None:
-        return _result(state, error="config_error", detail=detail)
     return _loop(state, client)
 
 
