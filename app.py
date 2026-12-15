@@ -2,6 +2,7 @@
 
 T8.1: chat with history, New chat, 4 example questions, spinner and friendly errors (U1, U2, U7).
 T8.2: an "Agent steps" expander for each answer and tables from list results (U3, U4).
+T8.3: an Approve / Cancel card before every write; only Approve runs the write tool (U5).
 Business numbers never come from this file: the agent and the tools compute them.
 """
 
@@ -47,14 +48,32 @@ def _ask(question: str, model_key: str) -> None:
         with st.spinner("Thinking..."):
             result = agent.run_agent(chat_history(history), model_key, DEFAULT_SERVICE_LEVEL)
     except Exception:  # noqa: BLE001 - U7: never show a traceback
+        result = None
+    _finish_turn(question, history, result)
+
+
+def _decide(approved: bool) -> None:
+    """U5: the user's click on the card. Only Approve lets the agent run the write tool."""
+    question, history, state = st.session_state.pending
+    st.session_state.pending = None
+    try:
+        with st.spinner("Creating the draft..." if approved else "Cancelling..."):
+            result = agent.resume_after_decision(state, approved)
+    except Exception:  # noqa: BLE001 - U7: never show a traceback
+        result = None
+    _finish_turn(question, history, result)
+
+
+def _finish_turn(question: str, history: list[dict], result: dict | None) -> None:
+    """Show an error, wait for a decision, or add the answer. A failed turn is dropped."""
+    if result is None:
         st.session_state.last_error = (question, UNEXPECTED_ERROR)
         return
     if result.get("error"):
         st.session_state.last_error = (question, error_message(result))
         return
     if result.get("pending_action"):
-        st.session_state.messages = history
-        st.session_state.pending = result
+        st.session_state.pending = (question, history, result["state"])
         return
     st.session_state.messages = history + [
         {
@@ -63,6 +82,28 @@ def _ask(question: str, model_key: str) -> None:
             "steps": result.get("steps") or [],
         }
     ]
+
+
+def _show_card() -> None:
+    """U5: the write the agent asks for, with Approve and Cancel. Nothing is written before."""
+    question, _, state = st.session_state.pending
+    action = state["pending"]
+    arguments = action["arguments"] if isinstance(action["arguments"], dict) else {}
+    with st.container(border=True):
+        st.markdown(f"**The agent wants to run `{action['tool']}`**")
+        st.markdown(
+            f"- **SKU:** {arguments.get('sku', '?')}\n"
+            f"- **Quantity:** {arguments.get('qty', '?')}\n"
+            f"- **Reason:** {arguments.get('reason', '')}"
+        )
+        st.caption("A draft is only a row in purchase_requests.csv. Nothing is sent anywhere.")
+        approve, cancel = st.columns(2)
+        if approve.button("Approve", type="primary", width="stretch"):
+            _decide(True)
+            st.rerun()
+        if cancel.button("Cancel", width="stretch"):
+            _decide(False)
+            st.rerun()
 
 
 def _show_steps(steps: list[dict]) -> None:
@@ -98,14 +139,17 @@ if st.button("New chat"):
 
 st.write("**Try an example:**")
 example = None
+waiting = st.session_state.pending is not None
 for question in EXAMPLE_QUESTIONS:
-    if st.button(question, width="stretch"):
+    if st.button(question, width="stretch", disabled=waiting):
         example = question
 
-typed = st.chat_input("Ask about stock, demand or reorders")
+typed = st.chat_input("Ask about stock, demand or reorders", disabled=waiting)
 question = typed or example
 if question:
     _ask(question, model_key)
+    if st.session_state.pending:
+        st.rerun()  # draw the page again with the question box locked until the user decides
 
 for message in st.session_state.messages:
     with st.chat_message(message["role"]):
@@ -114,7 +158,9 @@ for message in st.session_state.messages:
             _show_steps(message["steps"])
 
 if st.session_state.pending:
-    st.info("The agent wants to create a draft purchase request. Approval is added in T8.3.")
+    with st.chat_message("user"):
+        st.markdown(st.session_state.pending[0])
+    _show_card()
 
 if st.session_state.last_error:
     asked, text = st.session_state.last_error
