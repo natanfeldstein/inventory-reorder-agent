@@ -252,6 +252,27 @@ def test_read_call_after_a_write_runs_after_the_decision(data_dir):
     assert [m["tool_call_id"] for m in _tool_messages(stub.requests[1])] == ["w1", "r1"]
 
 
+def test_approve_with_a_missing_key_writes_nothing(data_dir, monkeypatch):
+    """If the model cannot be reached after the click, no draft may be left behind silently."""
+    stub = StubLLM([reply_tools(("w1", "draft_purchase_request", DRAFT_ARGS))])
+    pending = _run(stub, data_dir)
+    before = _file_bytes(data_dir)
+    monkeypatch.setattr(agent, "get_api_key", lambda model: None)
+    result = resume_after_decision(pending["state"], approved=True)  # no client: build one
+    assert result["error"] == "config_error"
+    assert _file_bytes(data_dir) == before
+
+
+def test_resume_with_an_unknown_model_is_a_config_error(data_dir):
+    stub = StubLLM([reply_tools(("w1", "draft_purchase_request", DRAFT_ARGS))])
+    pending = _run(stub, data_dir)
+    state = dict(pending["state"], model_key="no-such-model")
+    before = _file_bytes(data_dir)
+    result = resume_after_decision(state, approved=True)
+    assert result["error"] == "config_error"
+    assert _file_bytes(data_dir) == before
+
+
 def test_resume_without_pending_action_is_an_error(data_dir):
     stub = StubLLM([reply_text("Hi.")])
     first = _run(stub, data_dir)
