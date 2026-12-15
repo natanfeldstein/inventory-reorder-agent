@@ -86,8 +86,8 @@ def test_sidebar_lists_every_model_and_starts_with_the_first(calls):
     at = _app()
     box = _model_box(at)
     models = load_models()
-    assert list(box.options) == [m.label for m in models]
-    assert box.value == models[0].label
+    assert list(box.options) == [m.label for m in models]  # shown by label
+    assert box.value == models[0].key  # chosen by key, so two equal labels cannot hide a model
 
 
 def test_sidebar_levels_are_90_95_99_with_95_by_default(calls):
@@ -100,7 +100,7 @@ def test_sidebar_levels_are_90_95_99_with_95_by_default(calls):
 def test_chosen_model_and_level_reach_the_agent(calls):
     at = _app()
     second = load_models()[1]
-    _model_box(at).set_value(second.label).run()
+    _model_box(at).set_value(second.key).run()
     _level_radio(at).set_value("99%").run()
     at.chat_input[0].set_value("What should I order?").run()
     assert not at.exception
