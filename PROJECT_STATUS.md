@@ -95,6 +95,11 @@
   - Deploy: Streamlit Community Cloud needs admin on the connected repo, so only Natan can deploy from `natanfeldstein/inventory-reorder-agent` (Yuvyuv79's demo runs from his fork).
   - Plan: (1) OrArish and Yuvyuv79 review Natan's PRs (AI help allowed, PG §6); (2) merge bottom-up from #1 with "Create a merge commit" (not squash, which would break the stacked branches); (3) Groq part 2/2 and the final report.md + comparison.png before #23 is merged; (4) Natan deploys from `main` (app.py, Python 3.11, GOOGLE_API_KEY and GROQ_API_KEY in Streamlit Secrets), then a README PR with the new link – a good first PR for OrArish; (5) T11.2 again on the public URL in a private window (U1–U12, 429, missing key).
 
+- Stage 12 (2026-12-16, `feature/landing-page`, stacked on `feature/eval-coverage`; Natan asked to continue with the stages that do not wait for merges or Groq part 2/2):
+  - T12.1: `docs/index.html` from the Academic Project Page Template (commit d38af1c, CC BY-SA 4.0; credit kept in the footer, E2). Only `bulma.min.css`, `index.css` and `fontawesome.all.min.js` copied unchanged; carousels, BibTeX, More Works and trackers left out. Has: title, short description and the 3 members' GitHub handles (E3, no personal details, E9); Live demo / Code / Report buttons (E5, E6); a note that the first load can take up to a minute (E8); How it works; `static/images/comparison.png` with a table of the same numbers (E7). Open, marked TODO in the page: the video embed (T12.4), the report PDF link (T13.2), the final chart and model choice after Groq part 2/2, and the demo link after Natan deploys from `main`. Checked in headless Chrome (layout, chart, footer).
+  - T12.3: `specs/video-script.md` – a ~4 minute script in the PG §6 order (problem → one full task with Approve → one c/R with its interval → one AI-work insight), with a check list before upload. The Groq sentence waits for part 2/2 (marked ⏳).
+  - Natan's actions: T12.2 turn on GitHub Pages (Settings → Pages → `main` /docs) after the merge; T12.4 record, upload as YouTube unlisted, embed.
+
 ## Cross-check of stage 3 docs vs requirements-matrix.md
 - A1–A8 (scope, 2–4 tools, real tool calling, 5 two-tool questions): project-definition + spec §2–6. ✓
 - B1–B4, B6 (synthetic data, seed, deliberate cases): spec §1. ✓ (B5 n/a – no public data)
@@ -174,6 +179,7 @@ Natan chose on 2026-12-07 to continue without these for now, and asked to be rem
 - Stage 10 (evaluation): Natan approved on 2026-12-16 to start right after the Groq rerun. ✅ T10.1, ✅ T10.2, ✅ T10.3. ✅ T10.4 runner, Gemini run (29/32) and Groq part 1/2 (12/16). Next: Groq part 2/2 on another day (`python eval/run_eval.py --model groq-gpt-oss-120b --part 2/2`), then rerun `python eval/report.py` and commit report.md + comparison.png. ✅ T10.5 report script. ✅ T10.6 coverage (lines 96.9%, branches 94.3%). Natan: please confirm the Groq limit on console.groq.com/settings/limits.
 - ✅ 2026-12-16: T9.3 IQ0 run done; results and `specs/prompt-injection.md` §4 on PR #18.
 - Reminder given to Natan after stage 8 (2026-12-15): the members' tasks below.
+- Stage 12 left to add later (Natan, 2026-12-16: "remember to add the rest later"): (1) after Groq part 2/2 – rerun `eval/report.py`, copy `eval/results/comparison.png` to `docs/static/images/`, update the page table, the model choice and the video-script line marked ⏳; (2) after Natan deploys from `main` – the new demo link in the page and README; (3) T12.2 turn on GitHub Pages (`main` /docs); (4) T12.4 record the video, upload as YouTube unlisted, embed it in the page; (5) T13.2 link the report PDF in the page.
 - Stage 10 now includes T10.6: code coverage with pytest-cov (lines + branches), added 2026-12-15 with Natan's approval after lecture 9.
 - OrArish / Yuvyuv79: review + approve PRs in order (#1 first). Each also needs one PR of their own (H7).
 - Natan: register the project in the groups xlsx (T4.0); send the two members' full names.
