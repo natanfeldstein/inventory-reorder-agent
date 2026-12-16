@@ -1,7 +1,19 @@
 """Shared fixtures: tiny, hand-written CSV files so expected values are known exactly."""
 
+import copy
+import json
+from types import SimpleNamespace
+
+import httpx2
+import openai
 import pandas as pd
 import pytest
+from openai.types.chat import (
+    ChatCompletion,
+    ChatCompletionMessage,
+    ChatCompletionMessageToolCall,
+)
+from openai.types.chat.chat_completion_message_function_tool_call import Function
 
 ITEM_COLUMNS = ["sku", "name", "unit_cost", "order_cost", "holding_rate", "lead_time_days"]
 
@@ -71,3 +83,80 @@ def demand_data(tmp_path):
     rows += [(d, "SKU-C", 4) for d in days_ending("2026-11-30", 29)]
     rows += [(d, "SKU-D", 7) for d in days_ending("2026-08-22", 3)]
     return write_demand(path, rows)
+
+
+# ---------- stub LLM client for agent-loop tests (spec §6; no real provider) ----------
+
+
+class StubLLM:
+    """Plays a fixed script of replies. Each entry is a ChatCompletion or an exception to raise.
+
+    Records a deep copy of every request's kwargs in .requests (spy), so tests can check
+    exactly what was sent. Mimics client.chat.completions.create of the openai SDK.
+    """
+
+    def __init__(self, script, repeat_last=False):
+        self.script = list(script)
+        self.repeat_last = repeat_last
+        self.requests = []
+        self.chat = SimpleNamespace(completions=SimpleNamespace(create=self._create))
+
+    def _create(self, **kwargs):
+        self.requests.append(copy.deepcopy(kwargs))
+        if not self.script:
+            raise AssertionError("StubLLM script is exhausted")
+        item = (
+            self.script[0] if (self.repeat_last and len(self.script) == 1) else self.script.pop(0)
+        )
+        if isinstance(item, BaseException):
+            raise item
+        return item
+
+
+def reply_text(text):
+    """A model reply with a final answer and no tool calls."""
+    return _completion(ChatCompletionMessage(role="assistant", content=text))
+
+
+def reply_tools(*calls):
+    """A model reply that asks for tools. calls: (id, name, arguments as dict or raw str)."""
+    tool_calls = [
+        ChatCompletionMessageToolCall(
+            id=call_id,
+            type="function",
+            function=Function(
+                name=name, arguments=args if isinstance(args, str) else json.dumps(args)
+            ),
+        )
+        for call_id, name, args in calls
+    ]
+    return _completion(ChatCompletionMessage(role="assistant", content=None, tool_calls=tool_calls))
+
+
+def _completion(message):
+    return ChatCompletion(
+        id="stub",
+        choices=[{"index": 0, "finish_reason": "stop", "message": message}],
+        created=0,
+        model="stub-model",
+        object="chat.completion",
+    )
+
+
+_REQUEST = httpx2.Request("POST", "https://stub.invalid/v1/chat/completions")
+
+
+def rate_limit_error():
+    return openai.RateLimitError(
+        "429 Too Many Requests", response=httpx2.Response(429, request=_REQUEST), body=None
+    )
+
+
+def server_error():
+    return openai.InternalServerError(
+        "500 Internal error", response=httpx2.Response(500, request=_REQUEST), body=None
+    )
+
+
+def timeout_error():
+    return openai.APITimeoutError(request=_REQUEST)
