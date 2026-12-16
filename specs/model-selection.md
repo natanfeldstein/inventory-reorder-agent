@@ -20,6 +20,8 @@
 | D | Groq – `openai/gpt-oss-20b` | כמו B | כמו B (מכסה נפרדת למודל) | כן, בלי מקביליות | כמו B |
 | E | OpenRouter – מודלים `:free` (למשל `nvidia/nemotron-3-ultra-550b-a55b:free`) | `https://openrouter.ai/api/v1` | 20 RPM · **50 RPD** בלי רכישת קרדיט (1,000 רק אחרי רכישת $10) | כל 12–14 המודלים החינמיים מסמנים tool calling | openrouter.ai/docs/api_reference/limits (נקרא 7.12.2026); הרשימה משתנה כל כמה ימים |
 
+> **עדכון 2026-12-16 (T10.3):** דף המגבלות של Groq מציג היום ל־`openai/gpt-oss-120b` 10 RPM · **100 RPD** · 8K TPM · 200K TPD (במקום 30 RPM · 1,000 RPD). ההערכה מתוכננת לפי המספר הנמוך – ראו `specs/eval-budget.md`.
+
 **נפסלו:**
 - `gemini-3.8-flash` ו־`gemini-3.6-flash`: רק 20 RPD בשכבה החינמית. לא מספיק לריצה מלאה (≈100 בקשות).
 - Llama 3.3 70B / 3.1 8B ב־Groq: מסומנים Enterprise, לא בשכבה החינמית (imisofts.com 23.11.2026, weneedai.net).
