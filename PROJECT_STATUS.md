@@ -1,7 +1,7 @@
 # PROJECT_STATUS
 
 **Project:** Inventory Reorder Agent (Appendix A, idea #6 – inventory management and reorder)
-**Current stage:** 10 – Evaluation (2026-12-16): T10.1 done (PR #19), T10.2 done (PR #20), T10.3 done (PR #21), T10.4 runner done (PR on feature/eval-run); Gemini run done (29/32), Groq part 1/2 done (12/16), Groq part 2/2 waits for the next day. Stage 9 done (PR #18). Stage 8 done (PRs #12–#17)
+**Current stage:** 10 – Evaluation (2026-12-16): T10.1 done (PR #19), T10.2 done (PR #20), T10.3 done (PR #21), T10.4 runner done (PR on feature/eval-run); Gemini run done (29/32), Groq part 1/2 done (12/16), Groq part 2/2 waits for the next day; T10.5 report script done (`feature/eval-report`). Stage 9 done (PR #18). Stage 8 done (PRs #12–#17)
 **Last updated:** 2026-12-16
 **Key dates:** submission 2027-01-02 (Sat; plan targets 2027-01-01) · presentation 2027-01-03 · registration in groups xlsx (mandatory, ungraded) – not yet confirmed
 
@@ -85,6 +85,7 @@
   - T10.4 real runs (2026-12-16, Natan's machine via Remote Control, worktree at ef63a1c, pytest there 427 passed, keys from local .env, deleted after the run). No 429 on either model. Both files committed byte-identical (SHA-256 checked):
     - `eval/results/gemini-flash-lite_20261216_122542.jsonl` (32 lines, SHA-256 08367E76…36F2C5): **c/R = 29/32, Wilson 95% [0.76, 0.97]**. Failures: R07 wrong_tool ("numbers not found: 0", on_order 0 missing, same miss as T7.3 Q5); E09 and N06 run_error (HTTP 503 from the provider, a temporary provider error, kept as failures).
     - `eval/results/groq-gpt-oss-120b_20261216_124013.jsonl` (part 1/2, 16 lines, SHA-256 F60C12FB…00EDA3): **c/R = 12/16, Wilson 95% [0.51, 0.90]** (part only; the full result needs part 2/2). Failures: R02 run_error step_limit (one draft per item, 8 steps reached before all 12 items); R04 run_error (Groq rejected the model's own tool call, HTTP 400: `get_stock` with `skus: null`); R07 wrong_tool (same miss as Gemini); E01 fabricated_answer ("I couldn't find a SKU 999 … could you confirm" – the checker wants an explicit "information missing"; to be discussed in the T10.5 failure analysis, the checker is not changed after seeing results).
+  - T10.5 (`feature/eval-report`, stacked on `feature/eval-run`): `eval/report.py` reads every `eval/results/<model>_<timestamp>.jsonl` of the models in config/models.json (split runs joined; the same question twice for one model is an error, so no run is silently dropped) and writes `eval/results/report.md` (c/R and Wilson 95% overall and per type, the overlap reading, failure analysis with the chosen model first) and `eval/results/comparison.png` (P_succ with the Wilson interval as error bar). The reading follows PG §7: overlapping intervals → "this set cannot show that one model is better; choose by the selection table", never "no difference"; while a run is incomplete it says so instead of comparing. 12 tests written first (collection error before the code). Ran on the current files: Gemini 29/32 [0.76, 0.97]; Groq 12/16 [0.51, 0.90], marked incomplete. The generated report.md and comparison.png are committed after Groq part 2/2.
 
 ## Cross-check of stage 3 docs vs requirements-matrix.md
 - A1–A8 (scope, 2–4 tools, real tool calling, 5 two-tool questions): project-definition + spec §2–6. ✓
@@ -101,6 +102,7 @@
 - Gaps found and fixed in this pass: added an ongoing AI work log (J5/K4) and a code-understanding note (K6/L2) to task-plan.
 
 ## Tests / checks
+- 2026-12-16 T10.5: `pytest` 439 passed (12 new + 427 earlier). `ruff check --no-cache` and `ruff format --no-cache --check` passed.
 - 2026-12-16 T10.4 runner: `pytest` 427 passed (11 new + 416 earlier). `ruff check --no-cache` and `ruff format --check` passed.
 - 2026-12-16 T10.3: `pytest` 416 passed (5 new + 411 earlier). `ruff check --no-cache` and `ruff format --check` passed.
 - 2026-12-16 T10.2: `pytest` 411 passed (26 new + 385 earlier). `ruff check` and `ruff format --check` passed.
@@ -160,7 +162,7 @@ Natan chose on 2026-12-07 to continue without these for now, and asked to be rem
 ## Next task
 - ✅ 2026-12-15: `eval/results/t73_20261214_174209.jsonl` committed to feature/agent-loop (commit a626a5c). Rebuilt byte-for-byte (lines 1–5 from the real tools; lines 6–10 from raw ASCII read on Natan's machine) and checked: the file on GitHub has 80,918 bytes and SHA-256 21759C6F…FD203, the same as the original.
 - ✅ 2026-12-15: T9.3 real run done and committed (PR #18). ✅ 2026-12-16: Groq rerun done and committed (6/6 with a result, 0 fell).
-- Stage 10 (evaluation): Natan approved on 2026-12-16 to start right after the Groq rerun. ✅ T10.1, ✅ T10.2, ✅ T10.3. ✅ T10.4 runner, Gemini run (29/32) and Groq part 1/2 (12/16). Next: Groq part 2/2 on another day (`python eval/run_eval.py --model groq-gpt-oss-120b --part 2/2`), then T10.5 report and T10.6 coverage. Natan: please confirm the Groq limit on console.groq.com/settings/limits.
+- Stage 10 (evaluation): Natan approved on 2026-12-16 to start right after the Groq rerun. ✅ T10.1, ✅ T10.2, ✅ T10.3. ✅ T10.4 runner, Gemini run (29/32) and Groq part 1/2 (12/16). Next: Groq part 2/2 on another day (`python eval/run_eval.py --model groq-gpt-oss-120b --part 2/2`), then rerun `python eval/report.py` and commit report.md + comparison.png. ✅ T10.5 report script. Next: T10.6 coverage. Natan: please confirm the Groq limit on console.groq.com/settings/limits.
 - ✅ 2026-12-16: T9.3 IQ0 run done; results and `specs/prompt-injection.md` §4 on PR #18.
 - Reminder given to Natan after stage 8 (2026-12-15): the members' tasks below.
 - Stage 10 now includes T10.6: code coverage with pytest-cov (lines + branches), added 2026-12-15 with Natan's approval after lecture 9.
