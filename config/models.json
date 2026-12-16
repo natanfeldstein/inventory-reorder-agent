@@ -17,8 +17,8 @@
       "base_url": "https://api.groq.com/openai/v1",
       "model": "openai/gpt-oss-120b",
       "api_key_env": "GROQ_API_KEY",
-      "free_tier_limits": "30 RPM, 1,000 RPD, 8K TPM, 200K TPD per organization (Groq free plan; confirm in console.groq.com/settings/limits)",
-      "limits_checked": "2026-12-07"
+      "free_tier_limits": "10 RPM, 100 RPD, 8K TPM, 200K TPD per organization (Groq rate-limits page, read 2026-12-16; it listed 1,000 RPD on 2026-12-07; confirm in console.groq.com/settings/limits)",
+      "limits_checked": "2026-12-16"
     }
   ]
 }

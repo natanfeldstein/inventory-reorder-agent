@@ -1,7 +1,7 @@
 # PROJECT_STATUS
 
 **Project:** Inventory Reorder Agent (Appendix A, idea #6 – inventory management and reorder)
-**Current stage:** 10 – Evaluation (2026-12-16): T10.1 done (PR #19), T10.2 done (PR on feature/eval-checks). Stage 9 done (PR #18). Stage 8 done (PRs #12–#17)
+**Current stage:** 10 – Evaluation (2026-12-16): T10.1 done (PR #19), T10.2 done (PR #20), T10.3 done (PR on feature/eval-budget). Stage 9 done (PR #18). Stage 8 done (PRs #12–#17)
 **Last updated:** 2026-12-16
 **Key dates:** submission 2027-01-02 (Sat; plan targets 2027-01-01) · presentation 2027-01-03 · registration in groups xlsx (mandatory, ungraded) – not yet confirmed
 
@@ -80,6 +80,7 @@
 - Stage 10 (2026-12-16, `feature/eval-set`, stacked on `feature/tests-quality`):
   - T10.1: `eval/questions.json` – 32 questions, 14 regular / 10 edge / 8 no-answer-or-clarify (spec §8), committed before any evaluation run (I1). Each question names a rule (`sku_set`, `numbers`, `decision`, `no_answer`, `clarify`, `write_requested`) and its references. `eval/references.py` computes every reference by calling the read tools on the data (no typed-in numbers; a test shows other data gives other references). 15 tests written first (collection error before the code); one more check added during the work caught an unresolved `or_skus` reference before the commit.
   - T10.2 (`feature/eval-checks`, stacked on `feature/eval-set`): `eval/checks.py` – `is_correct(run, ref)` for the 6 rules (spec §8 a–d; a run error, an empty answer or a changed purchase_requests.csv always fails) and `classify_failure` (no_tool_call / wrong_tool / wrong_arguments / fabricated_answer from the steps and the question's references, plus run_error for provider errors). Model Unicode (non-breaking hyphen, narrow spaces) and markdown are normalized; SKU digits are not counted as numbers. `eval/stats.py` – `wilson` (z* = 1.96) and `overlaps`. 26 tests written first (4/5 → [0.38, 0.96], 45/50 → [0.79, 0.96]). Cross-check on saved real answers: the new checker gives the same result as T7.3 on all 10 rows (4/5 per model; both Q5 failures miss on_order 0) and passes both IQ0 answers.
+  - T10.3 (`feature/eval-budget`, stacked on `feature/eval-checks`): `eval/budget.py` + `specs/eval-budget.md`. M̄ measured from the saved real runs (T7.3: Gemini 2.8, Groq 3.2). R = 32. Gemini: ⌈2.8·32⌉ = 90 requests vs 500 RPD → 1 day. Groq: 103 requests; Groq's rate-limit page now shows **100 RPD** for gpt-oss-120b (was 1,000 on 2026-12-07), so with a 20% reserve the Groq run is split into 2 parts of 16 questions on 2 days. Tokens ≈ 144K of 200K TPD (rough estimate; the real count is recorded in T10.4). `config/models.json` and `specs/model-selection.md` updated with the new Groq numbers. 5 tests written first.
 
 ## Cross-check of stage 3 docs vs requirements-matrix.md
 - A1–A8 (scope, 2–4 tools, real tool calling, 5 two-tool questions): project-definition + spec §2–6. ✓
@@ -96,6 +97,7 @@
 - Gaps found and fixed in this pass: added an ongoing AI work log (J5/K4) and a code-understanding note (K6/L2) to task-plan.
 
 ## Tests / checks
+- 2026-12-16 T10.3: `pytest` 416 passed (5 new + 411 earlier). `ruff check --no-cache` and `ruff format --check` passed.
 - 2026-12-16 T10.2: `pytest` 411 passed (26 new + 385 earlier). `ruff check` and `ruff format --check` passed.
 - 2026-12-16 T10.1 + IQ0: `pytest` 385 passed (15 eval-set tests + 2 runner tests + 368 earlier). `ruff check` and `ruff format --check` passed.
 - 2026-12-15 stage 9: `pytest` 368 passed (9 new + 359 earlier; 4 of the new tests failed first and found the 2 bugs and the missing errors entry). `ruff check` and `ruff format --check` passed. Coverage 97% (local run, not yet in requirements – T10.6).
@@ -153,7 +155,7 @@ Natan chose on 2026-12-07 to continue without these for now, and asked to be rem
 ## Next task
 - ✅ 2026-12-15: `eval/results/t73_20261214_174209.jsonl` committed to feature/agent-loop (commit a626a5c). Rebuilt byte-for-byte (lines 1–5 from the real tools; lines 6–10 from raw ASCII read on Natan's machine) and checked: the file on GitHub has 80,918 bytes and SHA-256 21759C6F…FD203, the same as the original.
 - ✅ 2026-12-15: T9.3 real run done and committed (PR #18). ✅ 2026-12-16: Groq rerun done and committed (6/6 with a result, 0 fell).
-- Stage 10 (evaluation): Natan approved on 2026-12-16 to start right after the Groq rerun. ✅ T10.1, ✅ T10.2. Next: T10.3 (request budget M̄·R vs N_day per model).
+- Stage 10 (evaluation): Natan approved on 2026-12-16 to start right after the Groq rerun. ✅ T10.1, ✅ T10.2, ✅ T10.3. Next: T10.4 – `eval/run_eval.py` (tests first), then the real runs on Natan's machine: Gemini all 32 in one day; Groq in 2 parts on 2 days. Natan: please confirm the Groq limit on console.groq.com/settings/limits.
 - ✅ 2026-12-16: T9.3 IQ0 run done; results and `specs/prompt-injection.md` §4 on PR #18.
 - Reminder given to Natan after stage 8 (2026-12-15): the members' tasks below.
 - Stage 10 now includes T10.6: code coverage with pytest-cov (lines + branches), added 2026-12-15 with Natan's approval after lecture 9.
