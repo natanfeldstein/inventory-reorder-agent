@@ -2,6 +2,7 @@
 including the Unicode that gpt-oss writes (non-breaking hyphen, narrow spaces)."""
 
 import pytest
+
 from eval.checks import classify_failure, is_correct, numbers_in, skus_in
 
 NBH, NNBSP = chr(0x2011), chr(0x202F)  # non-breaking hyphen, narrow no-break space (gpt-oss)

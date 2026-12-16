@@ -1,6 +1,7 @@
 """T10.2: Wilson 95% interval (spec §8, formula sheet; z* = 1.96)."""
 
 import pytest
+
 from eval.stats import overlaps, wilson
 
 
