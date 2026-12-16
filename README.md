@@ -65,5 +65,5 @@ See `specs/architecture.md` §3.
 
 ## Links
 - Live demo: https://inventory-reorder-agent-ay88fyha3n2dfjjcnycgvy.streamlit.app
-- Landing page: TBD
+- Landing page: https://natanfeldstein.github.io/inventory-reorder-agent/ (pending T12.2: GitHub Pages activation by the repo owner)
 - Report (PDF): TBD
