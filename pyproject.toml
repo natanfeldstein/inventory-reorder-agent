@@ -13,3 +13,10 @@ select = ["E", "F", "W", "I", "B", "UP"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
+
+[tool.coverage.run]
+branch = true
+source = ["src", "app"]
+
+[tool.coverage.report]
+show_missing = true
