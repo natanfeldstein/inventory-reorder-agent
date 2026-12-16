@@ -100,6 +100,10 @@
   - T12.3: `specs/video-script.md` – a ~4 minute script in the PG §6 order (problem → one full task with Approve → one c/R with its interval → one AI-work insight), with a check list before upload. The Groq sentence waits for part 2/2 (marked ⏳).
   - Natan's actions: T12.2 turn on GitHub Pages (Settings → Pages → `main` /docs) after the merge; T12.4 record, upload as YouTube unlisted, embed.
 
+- Stage 13 / T13.1 draft (2026-12-16, `feature/report-draft`, stacked on `feature/landing-page`; Natan chose to build on his local skeleton): `report/report.md` is Natan's 2026-12-08 skeleton (read on his machine, read-only; his local untracked copy was not changed) with the 5 PG §8 parts filled from measured results only: Gemini 29/32 [0.76, 0.97] and per type 13/14, 9/10, 7/8; Gemini reliability s = 5·29/32 = 4.53 → S = 4.09; failure types; budget measured (Gemini M̄ = 60/32 = 1.88, 107,833 tokens; Groq part 1 M̄ = 39/16 = 2.44, 76,573 tokens); agent loop stop rules; the request_id prompt rule; key scan; injection results (0 writes in 8 runs). Still [ימולא]: members' names, OrArish's part, Groq c/R and S, the model choice and overlap sentence, landing/app URLs, final PR count, then shorten to 2–3 pages and PDF (T13.2).
+  - Note for Natan: his local untracked `report/report.md` (and `eval/results/t73_20261214_174209.jsonl`) will block `git pull`/checkout once this branch is merged; delete or move the local copies first (the content is in the repo).
+  - Found while writing: commit a20a3c3 (IQ0 results, full injection table in `specs/prompt-injection.md` §4) is on `feature/tests-quality` (#18) but not in the branches stacked above it. Merging #18 then #19 into `main` brings it in; `git merge-tree` shows no conflict.
+
 ## Cross-check of stage 3 docs vs requirements-matrix.md
 - A1–A8 (scope, 2–4 tools, real tool calling, 5 two-tool questions): project-definition + spec §2–6. ✓
 - B1–B4, B6 (synthetic data, seed, deliberate cases): spec §1. ✓ (B5 n/a – no public data)
