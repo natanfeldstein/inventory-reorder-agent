@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An LLM agent that tells a small warehouse manager what to reorder today and how much, using deterministic inventory tools and an approval step before any write.">
+  <meta name="robots" content="index, follow">
+  <title>Inventory Reorder Agent</title>
+
+  <link rel="stylesheet" href="static/css/bulma.min.css">
+  <link rel="stylesheet" href="static/css/index.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script defer src="static/js/fontawesome.all.min.js"></script>
+</head>
+<body>
+<main id="main-content">
+
+  <!-- Title, team and links -->
+  <section class="hero">
+    <div class="hero-body">
+      <div class="container is-max-desktop">
+        <div class="columns is-centered">
+          <div class="column has-text-centered">
+            <h1 class="title is-1 publication-title">Inventory Reorder Agent</h1>
+            <h2 class="subtitle is-4">What should I order today, and how much?</h2>
+            <div class="is-size-5 publication-authors">
+              <span class="author-block"><a href="https://github.com/natanfeldstein" target="_blank">natanfeldstein</a>,</span>
+              <span class="author-block"><a href="https://github.com/OrArish" target="_blank">OrArish</a>,</span>
+              <span class="author-block"><a href="https://github.com/Yuvyuv79" target="_blank">Yuvyuv79</a></span>
+            </div>
+            <div class="is-size-5 publication-authors">
+              <span class="author-block">Final project, "LLMs and Computer Agents (Vibe Coding)", Ariel University, 2026</span>
+            </div>
+
+            <div class="publication-links">
+              <span class="link-block">
+                <a href="https://inventory-reorder-agent-ay88fyha3n2dfjjcnycgvy.streamlit.app" target="_blank"
+                   class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon"><i class="fas fa-play"></i></span>
+                  <span>Live demo</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="https://github.com/natanfeldstein/inventory-reorder-agent" target="_blank"
+                   class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon"><i class="fab fa-github"></i></span>
+                  <span>Code</span>
+                </a>
+              </span>
+              <!-- TODO (T13.2): link the report PDF once it is in report/. -->
+              <span class="link-block">
+                <a class="external-link button is-normal is-rounded is-dark" disabled title="Coming soon">
+                  <span class="icon"><i class="fas fa-file-pdf"></i></span>
+                  <span>Report (PDF, coming soon)</span>
+                </a>
+              </span>
+            </div>
+            <p class="is-size-6 has-text-grey">
+              The live demo runs on a free hosting tier and sleeps when nobody uses it.
+              The first load can take up to a minute while the app wakes up.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Abstract -->
+  <section class="section hero is-light">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered has-text-centered">
+        <div class="column is-four-fifths">
+          <h2 class="title is-3">Abstract</h2>
+          <div class="content has-text-justified">
+            <p>
+              A small warehouse manager asks in plain English what to reorder today. The agent answers
+              with a list of items, quantities and the reason for each, based on safety stock,
+              reorder point (ROP) and economic order quantity (EOQ). The language model never does the
+              arithmetic: it chooses among four deterministic tools that read synthetic data for
+              40 items (<code>get_stock</code>, <code>get_demand_stats</code>,
+              <code>inventory_policy</code>, <code>draft_purchase_request</code>), and it explains their
+              results. The only tool that writes, a draft purchase request, runs only after the user
+              clicks <b>Approve</b>, a gate enforced in code, not in the prompt.
+            </p>
+            <p>
+              We compared two free models on the same agent, prompt, tools and a fixed set of 32
+              questions (regular, edge cases, and questions with no answer), with a success rule
+              written in code and a Wilson 95% interval for each model.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section class="section">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3">How it works</h2>
+      <div class="content">
+        <ul>
+          <li><b>Formulas, in code:</b> SS = z&middot;&sigma;<sub>d</sub>&middot;&radic;L, ROP = <span style="text-decoration: overline">d</span>&middot;L + SS, EOQ = &radic;(2DS/H).
+              An item needs an order when its inventory position (on hand + on order) is at or below its ROP.</li>
+          <li><b>Service level:</b> 90%, 95% (default) or 99%, chosen in the sidebar and stated in every answer.</li>
+          <li><b>Transparency:</b> every answer has an "Agent steps" panel with each tool call, its arguments and its result.</li>
+          <li><b>Approval gate:</b> a draft order is written to <code>purchase_requests.csv</code> only after Approve; Cancel writes nothing.</li>
+          <li><b>Prompt injection:</b> an instruction hidden in an item name did not lead to any write in 8 runs (4 questions &times; 2 models).</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Video -->
+  <section class="hero is-small is-light">
+    <div class="hero-body">
+      <div class="container is-max-desktop">
+        <h2 class="title is-3">Demo video</h2>
+        <!-- TODO (T12.4): replace this paragraph with the embedded YouTube video:
+        <div class="publication-video">
+          <iframe src="https://www.youtube.com/embed/VIDEO_ID" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+        </div>
+        -->
+        <p class="has-text-grey">The 3–5 minute demo video will be embedded here.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Results -->
+  <section class="section">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3">Model comparison</h2>
+      <figure class="image">
+        <img src="static/images/comparison.png" loading="lazy"
+             alt="Success rate per model with Wilson 95% interval: Gemini 3.5 Flash-Lite 29 of 32, interval 0.76 to 0.97; gpt-oss-120b on Groq 12 of 16 (first half of the set), interval 0.51 to 0.90.">
+      </figure>
+      <div class="content">
+        <table class="table is-narrow">
+          <thead><tr><th>Model</th><th>c/R</th><th>Wilson 95%</th></tr></thead>
+          <tbody>
+            <tr><td>Gemini 3.5 Flash-Lite (Google AI Studio)</td><td>29/32</td><td>[0.76, 0.97]</td></tr>
+            <tr><td>gpt-oss-120b (Groq)</td><td>12/16 (part 1 of 2)</td><td>[0.51, 0.90]</td></tr>
+          </tbody>
+        </table>
+        <!-- TODO (T10.4/T10.5): update the chart, the table and this note after Groq part 2/2. -->
+        <p>
+          The Groq run is split over two days because of its daily request limit; the second half of
+          the set is still to run, so the two models are not compared yet. The chosen model in our
+          selection table is <b>Gemini 3.5 Flash-Lite</b>; the final choice is stated here with the full results.
+        </p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <div class="columns is-centered">
+      <div class="column is-8">
+        <div class="content">
+          <p>
+            This page was built using the <a href="https://github.com/eliahuhorwitz/Academic-project-page-template" target="_blank">Academic Project Page Template</a> which was adopted from the <a href="https://nerfies.github.io" target="_blank">Nerfies</a> project page.
+            You are free to borrow the source code of this website, we just ask that you link back to this page in the footer. <br> This website is licensed under a <a rel="license" href="http://creativecommons.org/licenses/by-sa/4.0/" target="_blank">Creative
+            Commons Attribution-ShareAlike 4.0 International License</a>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
