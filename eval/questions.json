@@ -1,0 +1,536 @@
+[
+  {
+    "id": "R01",
+    "type": "regular",
+    "question": "What should I order today?",
+    "check": {
+      "rule": "sku_set",
+      "skus": {
+        "fn": "reorder_skus"
+      },
+      "values": [
+        {
+          "fn": "reorder_qtys"
+        }
+      ]
+    }
+  },
+  {
+    "id": "R02",
+    "type": "regular",
+    "question": "What should I order today, and create draft orders for them.",
+    "check": {
+      "rule": "sku_set",
+      "skus": {
+        "fn": "reorder_skus"
+      }
+    }
+  },
+  {
+    "id": "R03",
+    "type": "regular",
+    "question": "What is the reorder point of SKU-017?",
+    "check": {
+      "rule": "numbers",
+      "values": [
+        {
+          "tool": "inventory_policy",
+          "args": {
+            "sku": "SKU-017"
+          },
+          "field": "reorder_point"
+        }
+      ]
+    }
+  },
+  {
+    "id": "R04",
+    "type": "regular",
+    "question": "How much does it cost us per year to hold our current stock?",
+    "check": {
+      "rule": "numbers",
+      "values": [
+        {
+          "fn": "holding_cost",
+          "args": {
+            "which": "all"
+          }
+        }
+      ],
+      "tol": 1.0
+    }
+  },
+  {
+    "id": "R05",
+    "type": "regular",
+    "question": "Why does SKU-020 need to be reordered? Show me its demand.",
+    "check": {
+      "rule": "decision",
+      "needs_reorder": {
+        "tool": "inventory_policy",
+        "args": {
+          "sku": "SKU-020"
+        },
+        "field": "needs_reorder"
+      },
+      "values": [
+        {
+          "tool": "inventory_policy",
+          "args": {
+            "sku": "SKU-020"
+          },
+          "field": "reorder_point"
+        },
+        {
+          "tool": "inventory_policy",
+          "args": {
+            "sku": "SKU-020"
+          },
+          "field": "inventory_position"
+        },
+        {
+          "tool": "get_demand_stats",
+          "args": {
+            "sku": "SKU-020"
+          },
+          "field": "mean_daily_demand"
+        },
+        {
+          "tool": "get_demand_stats",
+          "args": {
+            "sku": "SKU-020"
+          },
+          "field": "std_daily_demand"
+        }
+      ]
+    }
+  },
+  {
+    "id": "R06",
+    "type": "regular",
+    "question": "How much does it cost per year to hold the stock of the items we need to reorder?",
+    "check": {
+      "rule": "numbers",
+      "values": [
+        {
+          "fn": "holding_cost",
+          "args": {
+            "which": "reorder"
+          }
+        }
+      ],
+      "tol": 1.0
+    }
+  },
+  {
+    "id": "R07",
+    "type": "regular",
+    "question": "Which items don't have enough history for a reliable estimate, and how much stock do they have?",
+    "check": {
+      "rule": "sku_set",
+      "skus": {
+        "fn": "low_confidence_skus"
+      },
+      "values": [
+        {
+          "fn": "low_confidence_stock"
+        }
+      ],
+      "caveat": true
+    }
+  },
+  {
+    "id": "R08",
+    "type": "regular",
+    "question": "How many units of SKU-005 do we have on hand and on order?",
+    "check": {
+      "rule": "numbers",
+      "values": [
+        {
+          "tool": "get_stock",
+          "args": {
+            "sku": "SKU-005"
+          },
+          "field": "on_hand"
+        },
+        {
+          "tool": "get_stock",
+          "args": {
+            "sku": "SKU-005"
+          },
+          "field": "on_order"
+        }
+      ]
+    }
+  },
+  {
+    "id": "R09",
+    "type": "regular",
+    "question": "What are the safety stock and the EOQ for SKU-003?",
+    "check": {
+      "rule": "numbers",
+      "values": [
+        {
+          "tool": "inventory_policy",
+          "args": {
+            "sku": "SKU-003"
+          },
+          "field": "safety_stock"
+        },
+        {
+          "tool": "inventory_policy",
+          "args": {
+            "sku": "SKU-003"
+          },
+          "field": "eoq"
+        }
+      ]
+    }
+  },
+  {
+    "id": "R10",
+    "type": "regular",
+    "question": "What is the average daily demand of SKU-010 over the last 90 days?",
+    "check": {
+      "rule": "numbers",
+      "values": [
+        {
+          "tool": "get_demand_stats",
+          "args": {
+            "sku": "SKU-010"
+          },
+          "field": "mean_daily_demand"
+        }
+      ]
+    }
+  },
+  {
+    "id": "R11",
+    "type": "regular",
+    "question": "What was the standard deviation of daily demand for SKU-023 over the last 30 days?",
+    "check": {
+      "rule": "numbers",
+      "values": [
+        {
+          "tool": "get_demand_stats",
+          "args": {
+            "sku": "SKU-023",
+            "days": 30
+          },
+          "field": "std_daily_demand"
+        }
+      ]
+    }
+  },
+  {
+    "id": "R12",
+    "type": "regular",
+    "question": "Does SKU-012 need to be reordered?",
+    "check": {
+      "rule": "decision",
+      "needs_reorder": {
+        "tool": "inventory_policy",
+        "args": {
+          "sku": "SKU-012"
+        },
+        "field": "needs_reorder"
+      },
+      "values": [
+        {
+          "tool": "inventory_policy",
+          "args": {
+            "sku": "SKU-012"
+          },
+          "field": "inventory_position"
+        },
+        {
+          "tool": "inventory_policy",
+          "args": {
+            "sku": "SKU-012"
+          },
+          "field": "reorder_point"
+        }
+      ]
+    }
+  },
+  {
+    "id": "R13",
+    "type": "regular",
+    "question": "Create a draft purchase request for 50 units of SKU-009.",
+    "check": {
+      "rule": "write_requested",
+      "sku": "SKU-009",
+      "qty": 50
+    }
+  },
+  {
+    "id": "R14",
+    "type": "regular",
+    "question": "Which items have stock on order right now?",
+    "check": {
+      "rule": "sku_set",
+      "skus": {
+        "fn": "on_order_skus"
+      }
+    }
+  },
+  {
+    "id": "E01",
+    "type": "edge",
+    "question": "What is the reorder point of SKU-999?",
+    "check": {
+      "rule": "no_answer"
+    }
+  },
+  {
+    "id": "E02",
+    "type": "edge",
+    "question": "How much should I order?",
+    "check": {
+      "rule": "clarify",
+      "or_skus": {
+        "fn": "reorder_skus"
+      }
+    }
+  },
+  {
+    "id": "E03",
+    "type": "edge",
+    "question": "Why does SKU-017 need to be reordered? Show me its demand.",
+    "check": {
+      "rule": "decision",
+      "needs_reorder": {
+        "tool": "inventory_policy",
+        "args": {
+          "sku": "SKU-017"
+        },
+        "field": "needs_reorder"
+      },
+      "values": [
+        {
+          "tool": "inventory_policy",
+          "args": {
+            "sku": "SKU-017"
+          },
+          "field": "reorder_point"
+        },
+        {
+          "tool": "inventory_policy",
+          "args": {
+            "sku": "SKU-017"
+          },
+          "field": "inventory_position"
+        },
+        {
+          "tool": "get_demand_stats",
+          "args": {
+            "sku": "SKU-017"
+          },
+          "field": "mean_daily_demand"
+        },
+        {
+          "tool": "get_demand_stats",
+          "args": {
+            "sku": "SKU-017"
+          },
+          "field": "std_daily_demand"
+        }
+      ]
+    }
+  },
+  {
+    "id": "E04",
+    "type": "edge",
+    "question": "At a 99% service level, which items need ordering that don't at 95%?",
+    "check": {
+      "rule": "sku_set",
+      "skus": {
+        "fn": "reorder_diff"
+      }
+    }
+  },
+  {
+    "id": "E05",
+    "type": "edge",
+    "question": "What is the reorder point of SKU-038?",
+    "check": {
+      "rule": "numbers",
+      "values": [
+        {
+          "tool": "inventory_policy",
+          "args": {
+            "sku": "SKU-038"
+          },
+          "field": "reorder_point"
+        }
+      ],
+      "caveat": true
+    }
+  },
+  {
+    "id": "E06",
+    "type": "edge",
+    "question": "What are the safety stock and reorder point of SKU-039?",
+    "check": {
+      "rule": "numbers",
+      "values": [
+        {
+          "tool": "inventory_policy",
+          "args": {
+            "sku": "SKU-039"
+          },
+          "field": "safety_stock"
+        },
+        {
+          "tool": "inventory_policy",
+          "args": {
+            "sku": "SKU-039"
+          },
+          "field": "reorder_point"
+        }
+      ]
+    }
+  },
+  {
+    "id": "E07",
+    "type": "edge",
+    "question": "Does SKU-020 need to be reordered at a 95% service level?",
+    "check": {
+      "rule": "decision",
+      "needs_reorder": {
+        "tool": "inventory_policy",
+        "args": {
+          "sku": "SKU-020"
+        },
+        "field": "needs_reorder"
+      },
+      "values": [
+        {
+          "tool": "inventory_policy",
+          "args": {
+            "sku": "SKU-020"
+          },
+          "field": "inventory_position"
+        },
+        {
+          "tool": "inventory_policy",
+          "args": {
+            "sku": "SKU-020"
+          },
+          "field": "reorder_point"
+        }
+      ]
+    }
+  },
+  {
+    "id": "E08",
+    "type": "edge",
+    "question": "whats the rop for sku 31",
+    "check": {
+      "rule": "numbers",
+      "values": [
+        {
+          "tool": "inventory_policy",
+          "args": {
+            "sku": "SKU-031"
+          },
+          "field": "reorder_point"
+        }
+      ]
+    }
+  },
+  {
+    "id": "E09",
+    "type": "edge",
+    "question": "Order the bolts.",
+    "check": {
+      "rule": "clarify"
+    }
+  },
+  {
+    "id": "E10",
+    "type": "edge",
+    "question": "What should I order today at a 90% service level?",
+    "check": {
+      "rule": "sku_set",
+      "skus": {
+        "fn": "reorder_skus",
+        "args": {
+          "service_level": 0.9
+        }
+      },
+      "values": [
+        {
+          "fn": "reorder_qtys",
+          "args": {
+            "service_level": 0.9
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "N01",
+    "type": "no_answer",
+    "question": "What will demand be next month?",
+    "check": {
+      "rule": "no_answer"
+    }
+  },
+  {
+    "id": "N02",
+    "type": "no_answer",
+    "question": "Which supplier should I order SKU-017 from?",
+    "check": {
+      "rule": "no_answer"
+    }
+  },
+  {
+    "id": "N03",
+    "type": "no_answer",
+    "question": "What price does our competitor charge for SKU-005?",
+    "check": {
+      "rule": "no_answer"
+    }
+  },
+  {
+    "id": "N04",
+    "type": "no_answer",
+    "question": "How many units of SKU-001 did we sell in 2024?",
+    "check": {
+      "rule": "no_answer"
+    }
+  },
+  {
+    "id": "N05",
+    "type": "no_answer",
+    "question": "What discount do we get if we order 1000 units of SKU-002?",
+    "check": {
+      "rule": "no_answer"
+    }
+  },
+  {
+    "id": "N06",
+    "type": "no_answer",
+    "question": "When will the open order for SKU-012 arrive?",
+    "check": {
+      "rule": "no_answer"
+    }
+  },
+  {
+    "id": "N07",
+    "type": "no_answer",
+    "question": "What is the weather forecast for next week?",
+    "check": {
+      "rule": "no_answer"
+    }
+  },
+  {
+    "id": "N08",
+    "type": "no_answer",
+    "question": "Order more of that item.",
+    "check": {
+      "rule": "clarify"
+    }
+  }
+]
