@@ -84,9 +84,9 @@ inventory-reorder-agent/
 │   └── models.json             # model list, no keys
 ├── data/
 │   ├── generate.py             # seed 42, --inject flag
-│   ├── items.csv · stock.csv · demand.csv
+│   ├── items.csv · stock.csv · demand.csv     # generated, not in git (D12)
 │   ├── stock_history.csv       # end-of-day stock, chart only (D11)
-│   └── purchase_requests.csv   # header only in git
+│   └── purchase_requests.csv   # created empty by the generator
 ├── eval/
 │   ├── questions.json          # committed BEFORE first run
 │   ├── references.py           # expected answers computed from tool functions
@@ -189,7 +189,7 @@ sequenceDiagram
 - **פריסה:** Streamlit Community Cloud מתוך ה־repo הציבורי, branch `main`, קובץ `app.py` (F0). חינמי.
 - **סודות:** מקומית ב־`.env` (ב־`.gitignore`); ב־Cloud ב־Settings → Secrets. `.env.example` מכיל שמות בלבד (H2, C5).
 - **מגבלה ידועה:** מערכת הקבצים ב־Streamlit Cloud זמנית. טיוטות שנכתבו ל־`purchase_requests.csv` נמחקות כשהאפליקציה נרדמת או עולה מחדש, וכל המשתמשים כותבים לאותו קובץ. בדמו זה מקובל (PG: כתיבה לקובץ מקומי בלבד), וייכתב ב־README ובדוח.
-- **נתונים:** ה־CSV נשמרים בריפו (קטנים, סינתטיים), כך שהאפליקציה לא מריצה את המחולל בעלייה. טסט מוודא שהרצה מחדש של המחולל נותנת קבצים זהים.
+- **נתונים [D12, 7.12]:** קובצי ה־CSV **לא** נשמרים בריפו (`data/*.csv` ב־`.gitignore`; ביחד כ־350KB). הם נוצרים מחדש בפקודה `python data/generate.py`, והאפליקציה תריץ את המחולל בעלייה אם הקבצים חסרים (פחות משנייה). כך ההיסטוריה נקייה מקבצים גדולים, וטסט מוודא שהרצה חוזרת נותנת קבצים זהים בדיוק (hash).
 - **עמוד נחיתה:** GitHub Pages מתיקיית `docs/`, עם הסרטון, הקישורים, גרף ההשוואה והערה על זמן הטעינה הראשונה (E1–E9).
 
 ## 9. החלטות ארכיטקטורה ונימוק (לדוח ולמצגת)
