@@ -1,0 +1,7 @@
+# Runtime dependencies (installed by Streamlit Community Cloud).
+# Versions pinned from a clean Python 3.11 install on 2026-12-07.
+streamlit==1.68.0
+openai==3.65.0
+pandas==3.1.2
+numpy==2.4.6
+matplotlib==3.11.2
