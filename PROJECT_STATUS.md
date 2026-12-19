@@ -1,7 +1,7 @@
 # PROJECT_STATUS
 
 **Project:** Inventory Reorder Agent (Appendix A, idea #6 – inventory management and reorder)
-**Current stage:** 5 – Data and tools (T5.5 inventory_policy done, awaiting user approval)
+**Current stage:** 5 – Data and tools (T5.6 draft_purchase_request + registry done, awaiting user approval)
 **Last updated:** 2026-12-07
 **Key dates:** submission 2027-01-02 (Sat; plan targets 2027-01-01) · presentation 2027-01-03 · registration in groups xlsx (mandatory, ungraded) – not yet confirmed
 
@@ -30,6 +30,10 @@
 - T5.4 approved by user (2026-12-07). PR #4 open (stacked on #3).
 - Stage 5 / T5.5: `src/tools/policy.py` (`inventory_policy`, single item or reorder list; reuses `demand_stats` with the 90-day window). Tests first (`tests/test_inventory_policy.py`, 30 tests, hand-computed oracle fixture mean 10 / std 3), seen failing at import, then implemented. Branch `feature/tool-inventory-policy`, PR stacked on #4. Spec §4 now documents the list-mode `errors` key (item with H ≤ 0); task-plan marks T5.2 as done inside T5.1.
   - On generated data at 95%: 12 items to reorder (SKU-003, 008, 009, 010, 014, 020, 024, 025, 030, 033, 036, 038), low_confidence only SKU-038; SKU-020 position 98 ≤ ROP 98.96 → order 92; SKU-012 position 758 > ROP 631.00 → no order; SKU-039 "No demand". At 90%: 11 items, at 99%: 14. ~4–5 ms per item, ~33 ms for the full list.
+- T5.5 approved by user (2026-12-07). PR #5 open (stacked on #4).
+- Stage 5 / T5.6: `src/tools/purchase.py` (`draft_purchase_request`, appends one draft row; optional `service_level` filled by code, not in the model schema) and `src/tools/registry.py` (`TOOLS`, `TOOL_SCHEMAS` in OpenAI function format, `WRITE_TOOLS`, `call_tool` – unknown tool / bad arguments → `{"error"}`, write tool blocked unless `approved=True`). Tests first (`tests/test_draft_purchase_request.py`, `tests/test_tools_registry.py`, 56 tests), seen failing at import, then implemented. Branch `feature/tool-draft-pr`, PR stacked on #5. Registry moved out of `__init__.py` because of a circular import (logged in specs/ai-work-log.md); architecture.md, CLAUDE.md and spec §5 updated.
+  - Smoke run on generated data: call without approval → error, nothing written; with approval → PR-0001 for SKU-020 qty 92, ~2 ms.
+  - Stage 5 tools are complete (4 of 4).
 - Notifications: Natan asked (2026-12-07) for a desktop/phone notification at the end of every task – send PushNotification when a task finishes.
 
 ## Cross-check of stage 3 docs vs requirements-matrix.md
@@ -47,6 +51,7 @@
 - Gaps found and fixed in this pass: added an ongoing AI work log (J5/K4) and a code-understanding note (K6/L2) to task-plan.
 
 ## Tests / checks
+- 2026-12-07 T5.6: `pytest` 190 passed (32 draft_purchase_request + 24 registry + 134 earlier). First run of the new tests: collection error (modules missing) as expected. First run after implementing: circular import (see AI work log), fixed by moving the registry. `ruff check` flagged two lines >100 chars in registry.py – fixed; then ruff check/format passed.
 - 2026-12-07 T5.5: `pytest` 134 passed (30 inventory_policy + 104 earlier). First run: collection error (module missing) as expected. `ruff format` reflowed one long test line before the tests were committed; then ruff check/format passed.
 - 2026-12-07 T5.4: `pytest` 104 passed (25 get_demand_stats + 79 earlier). First run: collection error (module missing) as expected. `ruff check` flagged `zip()` without `strict=` in the new fixture (B905) – fixed with strict=True; then ruff check/format passed.
 - 2026-12-07 T5.3: `pytest` 79 passed (17 get_stock, 11 data, plus the 51 earlier). First test run: collection errors (modules missing) as expected. `ruff check` flagged one line >100 chars (error message) – shortened; then ruff check/format passed.
@@ -80,6 +85,6 @@ Natan chose on 2026-12-07 to continue without these for now, and asked to be rem
 4. Register the project in the groups xlsx (mandatory).
 
 ## Next task
-- After approval: T5.6 `draft_purchase_request` + tool registry and JSON schemas (TDD).
-- PRs #1–#5: review + merge by another member, in order.
+- After approval: stage 6 – model selection (free OpenAI-compatible providers, rate limits with date, `config/models.json`).
+- PRs #1–#6: review + merge by another member, in order.
 - User: T4.0 registration, T4.2 add 2 collaborators, T4.3 branch protection, review/merge PR #1 by another member.

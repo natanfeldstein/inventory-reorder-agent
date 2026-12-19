@@ -157,7 +157,7 @@
 ## 5. כלי: `draft_purchase_request` (כתיבה)
 
 **מטרה:** טיוטת הזמנת רכש לקובץ מקומי.
-**ממשק:** `draft_purchase_request(sku: str, qty: int, reason: str) -> dict` → `{"request_id", "sku", "qty", "status": "draft", "created_at"}`
+**ממשק:** `draft_purchase_request(sku: str, qty: int, reason: str, service_level: float | None = None) -> dict` → `{"request_id", "sku", "qty", "status": "draft", "created_at"}`. `service_level` לא חשוף למודל (לא ב־schema); הקוד (הלולאה או הממשק) מעביר אותו כדי למלא את העמודה בקובץ. [נוסף ב־T5.6]
 **נתונים:** מוסיף שורה ל־`data/purchase_requests.csv`. לא שולח דבר החוצה (PG).
 **התנהגות:**
 - **הכלי לא רץ בלי אישור.** הלולאה (סעיף 6) עוצרת לפני כל קריאה אליו ומחכה ללחיצה על Approve. הפונקציה עצמה לא בודקת אישור; האכיפה בשכבת ההרצה, כדי שלא תהיה תלויה בהנחיה (שיעור 7: "ההנחיה אינה אכיפה").
