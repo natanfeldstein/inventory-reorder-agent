@@ -130,3 +130,15 @@ def test_write_tool_runs_with_approval(pr_data):
     result = call_tool("draft_purchase_request", args, approved=True, data_dir=pr_data)
     assert result["request_id"] == "PR-0001"
     assert _count(pr_data) == 1
+
+
+def test_get_stock_schema_has_skus_list():
+    props = _schema("get_stock")["function"]["parameters"]["properties"]
+    assert props["skus"]["type"] == "array"
+    assert props["skus"]["items"]["type"] == "string"
+    assert props["skus"].get("description")
+
+
+def test_call_get_stock_with_skus(small_data):
+    result = call_tool("get_stock", {"skus": ["SKU-A", "SKU-C"]}, data_dir=small_data)
+    assert result["total_annual_holding_cost"] == 230.0

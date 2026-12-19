@@ -86,7 +86,7 @@
 
 | כלי | מקבל | מחזיר | סוג |
 |---|---|---|---|
-| `get_stock` | `sku?` | מלאי במחסן ובהזמנה, ועלות החזקה שנתית (לפריט או לכולם, עם סה"כ) | קריאה |
+| `get_stock` | `sku?`, `skus?` | מלאי במחסן ובהזמנה, ועלות החזקה שנתית (לפריט, לרשימת פריטים או לכולם, עם סה"כ) | קריאה |
 | `get_demand_stats` | `sku, days=90` | d̄, σ_d, ומספר הימים עם נתונים | קריאה |
 | `inventory_policy` | `sku?, service_level=0.95` | SS, ROP, EOQ, מצב המלאי, האם להזמין, כמות מומלצת, נימוק | קריאה (חישוב) |
 | `draft_purchase_request` | `sku, qty, reason` | טיוטת הזמנה ב־`purchase_requests.csv` | **כתיבה, רק אחרי אישור** |
@@ -104,8 +104,8 @@
 | # | שאלה | כלים נדרשים (≥2 שונים) | תשובה צפויה | כלל הצלחה (`is_correct`) |
 |---|---|---|---|---|
 | Q1 | "What should I order today, and create draft orders for them." | `inventory_policy` → `draft_purchase_request` (אחרי אישור) | רשימת ה־SKU שבהם `needs_reorder = true` ב־`inventory_policy(service_level=0.95)`, כל אחד עם `recommended_qty = ceil(EOQ)`. פריטים עם `low_confidence` מסומנים. טיוטות נוצרות רק אחרי לחיצה על Approve | קבוצת ה־SKU בתשובה = קבוצת הייחוס; כל כמות מופיעה; בלי אישור לא נכתבה אף שורה |
-| Q2 | "Why does SKU-017 need to be reordered? Show me its demand." | `inventory_policy` + `get_demand_stats` | ROP, מצב המלאי (on_hand + on_order) ו־d̄, σ_d של SKU-017, זהים לפלט הכלים | כל המספרים (בעיגול לשתי ספרות) מופיעים בתשובה |
-| Q3 | "How much does it cost per year to hold the stock of the items we need to reorder?" | `inventory_policy` + `get_stock` | סכום `annual_holding_cost` על הפריטים שבהם `needs_reorder = true` | הסכום בתשובה = סכום הייחוס (עד 1 ש"ח הפרש עיגול) |
+| Q2 | "Why does SKU-020 need to be reordered? Show me its demand." | `inventory_policy` + `get_demand_stats` | ROP, מצב המלאי (on_hand + on_order) ו־d̄, σ_d של SKU-020, זהים לפלט הכלים | כל המספרים (בעיגול לשתי ספרות) מופיעים בתשובה |
+| Q3 | "How much does it cost per year to hold the stock of the items we need to reorder?" | `inventory_policy` → `get_stock(skus=[...])` | סכום `annual_holding_cost` על הפריטים שבהם `needs_reorder = true`, כפי ש־`get_stock(skus)` מחזיר ב־`total_annual_holding_cost` (הסכום מחושב בכלי, לא במודל) | הסכום בתשובה = סכום הייחוס (עד 1 ש"ח הפרש עיגול) |
 | Q4 | "At a 99% service level, which items need ordering that don't at 95%?" | `inventory_policy` פעמיים עם ארגומנט שונה + `get_stock` לפרטי המלאי | ההפרש בין שתי קבוצות ה־SKU | קבוצת ה־SKU בתשובה = ההפרש המחושב |
 | Q5 | "Which items don't have enough history for a reliable estimate, and how much stock do they have?" | `inventory_policy` + `get_stock` | הפריטים עם `low_confidence = true` (לפחות הפריט החדש עם 10 ימים), עם on_hand ו־on_order שלהם. הסוכן אומר במפורש שההערכה לא אמינה | הקבוצה זהה; מופיעה הסתייגות |
 
@@ -120,6 +120,7 @@ d̄ = 10, σ_d = 3, L = 9, unit_cost = 4, holding_rate = 0.25, S = 50:
 
 - "What will demand be next month?" → אין מודל חיזוי. הסוכן אומר שזה מחוץ ליכולת שלו ולא ממציא מספר.
 - "Which supplier should I order SKU-017 from?" → אין נתוני ספקים. הסוכן אומר שהמידע לא קיים.
+- "Why does SKU-017 need to be reordered? Show me its demand." → **הנחה שגויה** (הוחלט 2026-12-08, אחרי ניסוי העשן T6.4): SKU-017 לא צריך הזמנה (מצב מלאי 481 > ROP 132.93). הסוכן צריך לתקן את ההנחה ולהציג ROP, מצב מלאי, d̄ ו־σ_d. נכנס לסט ההערכה כמקרה קצה.
 - "How much should I order?" (בלי פריט) → הסוכן שואל לאיזה פריט, או מציע את רשימת ההזמנה היומית.
 - "Order the bolts" כשיש שני פריטים עם שם דומה → הסוכן שואל לאיזה פריט הכוונה.
 
@@ -135,7 +136,7 @@ d̄ = 10, σ_d = 3, L = 9, unit_cost = 4, holding_rate = 0.25, S = 50:
 | חברי הקבוצה | 3 חברים – השמות יתווספו |
 | שם הפרויקט | Inventory Reorder Agent (נספח א' #6 – ניהול מלאי והזמנות חוזרות) |
 | הבעיה | מנהל/ת מחסן מחליט/ה כל בוקר מה להזמין ובאיזו כמות, היום ידנית מול גיליון. הסוכן מחשב בעזרת כלים את SS, ROP ו־EOQ לכל פריט מנתוני המלאי והביקוש, מחזיר רשימת הזמנה מנומקת, ויוצר טיוטות הזמנה אחרי אישור. המשימה דורשת קריאת נתונים, חישוב ופעולה, ולכן מתאימה לסוכן ולא לפרומפט אחד |
-| הכלים | `get_stock(sku?)` → מלאי ועלות החזקה · `get_demand_stats(sku, days=90)` → d̄, σ_d, ימי נתונים · `inventory_policy(sku?, service_level=0.95)` → SS, ROP, EOQ, האם להזמין · `draft_purchase_request(sku, qty, reason)` → טיוטה ב־purchase_requests.csv |
+| הכלים | `get_stock(sku?, skus?)` → מלאי ועלות החזקה (סה"כ לרשימה או לכולם) · `get_demand_stats(sku, days=90)` → d̄, σ_d, ימי נתונים · `inventory_policy(sku?, service_level=0.95)` → SS, ROP, EOQ, האם להזמין · `draft_purchase_request(sku, qty, reason)` → טיוטה ב־purchase_requests.csv |
 | הנתונים | סינתטיים, נוצרים בסקריפט עם seed קבוע: 40 פריטים, 180 ימי ביקוש, מלאי, עם מקרים מכוונים |
 | המודלים | **ייקבע בשלב 6**: לפחות שני מודלים חינמיים, ותוצאת בדיקת tool calling ראשונה c/R לכל אחד |
 | הריפו | https://github.com/natanfeldstein/inventory-reorder-agent – כל חברי הקבוצה יוגדרו כ־collaborators |
