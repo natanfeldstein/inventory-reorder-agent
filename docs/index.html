@@ -131,21 +131,23 @@
       <h2 class="title is-3">Model comparison</h2>
       <figure class="image">
         <img src="static/images/comparison.png" loading="lazy"
-             alt="Success rate per model with Wilson 95% interval: Gemini 3.5 Flash-Lite 29 of 32, interval 0.76 to 0.97; gpt-oss-120b on Groq 12 of 16 (first half of the set), interval 0.51 to 0.90.">
+             alt="Success rate per model with Wilson 95% interval: Gemini 3.5 Flash-Lite 29 of 32, interval 0.76 to 0.97; gpt-oss-120b on Groq 27 of 32, interval 0.68 to 0.93.">
       </figure>
       <div class="content">
         <table class="table is-narrow">
           <thead><tr><th>Model</th><th>c/R</th><th>Wilson 95%</th></tr></thead>
           <tbody>
             <tr><td>Gemini 3.5 Flash-Lite (Google AI Studio)</td><td>29/32</td><td>[0.76, 0.97]</td></tr>
-            <tr><td>gpt-oss-120b (Groq)</td><td>12/16 (part 1 of 2)</td><td>[0.51, 0.90]</td></tr>
+            <tr><td>gpt-oss-120b (Groq)</td><td>27/32</td><td>[0.68, 0.93]</td></tr>
           </tbody>
         </table>
-        <!-- TODO (T10.4/T10.5): update the chart, the table and this note after Groq part 2/2. -->
         <p>
-          The Groq run is split over two days because of its daily request limit; the second half of
-          the set is still to run, so the two models are not compared yet. The chosen model in our
-          selection table is <b>Gemini 3.5 Flash-Lite</b>; the final choice is stated here with the full results.
+          Both models answered the same 32 questions with the same agent, prompt and tools.
+          The Wilson intervals overlap, so this set cannot show that one model is better.
+          We chose <b>Gemini 3.5 Flash-Lite</b> by our weighted model selection table
+          (score 4.09 vs 4.00), where the other criteria decide. After the run we found and fixed one bug in the answer checker
+          (curly apostrophes were not recognized); the saved answers were scored again with no new model calls,
+          and the score before the fix (Groq 25/32) is kept in the repository.
         </p>
       </div>
     </div>
