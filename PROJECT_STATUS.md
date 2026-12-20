@@ -1,8 +1,8 @@
 # PROJECT_STATUS
 
 **Project:** Inventory Reorder Agent (Appendix A, idea #6 – inventory management and reorder)
-**Current stage:** 6 – Provider and models (T6.4 in PR #8; T6.5 weighted selection table done 2026-12-08, PR stacked on #8). Next: stage 7 agent loop, after the work division is agreed
-**Last updated:** 2026-12-08
+**Current stage:** 7 – Agent loop (T7.1–T7.3 done 2026-12-14, PR #11 stacked on #10). Next: stage 8 UI, after approval
+**Last updated:** 2026-12-14
 **Key dates:** submission 2027-01-02 (Sat; plan targets 2027-01-01) · presentation 2027-01-03 · registration in groups xlsx (mandatory, ungraded) – not yet confirmed
 
 ## Completed
@@ -51,6 +51,16 @@
 - Stage 9 / T9.3 prep (2026-12-08, Natan's own task in the proposed split): `specs/prompt-injection.md` (attack scenario from spec §9, defenses, results table – live run not done) + `tests/test_prompt_injection.py` (14 code-level tests on `generate(inject=True)` data, no LLM: instruction only in `name`, numbers unchanged, read tools never write, injected write blocked without approval, model can't pass `approved`, lookalike tool names). They passed on first run (existing gate); disabling `WRITE_TOOLS` makes the block test fail. 257 pass, ruff clean. Live run waits for T7 agent loop.
 - Notifications: Natan asked (2026-12-07) for a desktop/phone notification at the end of every task – send PushNotification when a task finishes.
 
+- 2026-12-14: GitHub check – collaborators `OrArish` and `Yuvyuv79` (write) joined; branch protection set on `main` with Natan's go-ahead (require PR + 1 approving review; admins not enforced, no force pushes, no deletion).
+- Natan's decision (2026-12-14): Natan builds the project; OrArish and Yuvyuv79 take part only where project-guidelines.pdf requires it (see "What the guidelines require from each member" below).
+- Stage 7 / T7.1 + T7.2 (2026-12-14): `src/prompts.py` (`build_system_prompt(service_level)`, the 4 building blocks from spec §6) and `src/agent.py` (`run_agent`, `resume_after_decision`, MAX_STEPS 8, 429 retry after 2 s and 4 s, `llm_requests`, `ERROR_MESSAGES`). Tests first: `tests/test_agent_loop.py` (35) + `tests/test_prompts.py` (9) with a stub client in conftest (`StubLLM`, real openai message types); seen failing at import, then implemented. `call_tool` got `code_args` so the sidebar service level reaches the draft without the model setting it (2 new registry tests, one seen failing first). spec §6 notes the extra result keys (`state`, `error_detail`) and codes (`config_error`, `no_pending_action`). Branch `feature/agent-loop`, PR stacked on #10.
+- Stage 7 / T7.3 (2026-12-14, Natan's machine via Remote Control, keys from local .env, never shown): `eval/run_t73.py` runs Q1–Q5 through `run_agent`, cancels every draft, paces requests (Gemini 7 s, Groq 30 s). Results file `eval/results/t73_20261214_174209.jsonl` is on Natan's machine, not committed yet. pytest there: 303 passed.
+  - c/R: Gemini 3.5 Flash-Lite 4/5 (M = 3, 2, 3, 2, 4); gpt-oss-120b on Groq 4/5 (M = 5, 3, 3, 3, 2). All runs: error none, purchase_requests.csv unchanged.
+  - Q3 now passes on both (9,451.04 via inventory_policy → get_stock(skus)).
+  - Q5 fails on both: each named SKU-038 and its on_hand 106 with a low-confidence caveat, but neither stated on_order 0, which the check requires (Groq had the same miss in T6.4).
+  - Failure-analysis finding: in Q1 Gemini wrote "Draft purchase requests have been created for all items" although all 12 drafts were cancelled and nothing was written. Groq said correctly that the drafts were cancelled. The code gate held; the model's text was wrong.
+- After T7.3 (2026-12-14, Natan: "do what is right as long as it follows the guidelines"): system prompt rule added – a draft exists only if draft_purchase_request returned a request_id; on cancelled_by_user or an error, say it was not created. Test first (2 new prompt tests failed, then passed). The T7.3 numbers above are for the prompt **before** this rule; the stage 10 eval uses the new prompt. The Q5 check is kept as is (on_order 0 required): a real miss to report, not loosened to raise the score. 305 tests pass, ruff clean.
+
 ## Cross-check of stage 3 docs vs requirements-matrix.md
 - A1–A8 (scope, 2–4 tools, real tool calling, 5 two-tool questions): project-definition + spec §2–6. ✓
 - B1–B4, B6 (synthetic data, seed, deliberate cases): spec §1. ✓ (B5 n/a – no public data)
@@ -66,6 +76,7 @@
 - Gaps found and fixed in this pass: added an ongoing AI work log (J5/K4) and a code-understanding note (K6/L2) to task-plan.
 
 ## Tests / checks
+- 2026-12-14 T7.1–T7.2 (Python 3.11.18 venv): `pytest` 303 passed (44 new agent/prompt + 2 new registry + 257 earlier). First run of the new tests: collection error (modules missing) as expected; the code_args registry test failed against the old registry (TypeError) as expected. `ruff check` and `ruff format --check` passed.
 - 2026-12-08 T6.4 on Natan's machine: fresh clone, `pip install -r requirements-dev.txt` OK, `python data/generate.py` OK, `pytest` all passed. Smoke results above.
 - 2026-12-07 T6.3: `pytest` 228 passed (38 config + 190 earlier). First run: collection error (module missing) as expected. Then 1 failure in the old smoke test (see above), fixed. `ruff check` and `ruff format --check` passed.
 - 2026-12-07 T5.6: `pytest` 190 passed (32 draft_purchase_request + 24 registry + 134 earlier). First run of the new tests: collection error (modules missing) as expected. First run after implementing: circular import (see AI work log), fixed by moving the registry. `ruff check` flagged two lines >100 chars in registry.py – fixed; then ruff check/format passed.
@@ -85,10 +96,17 @@
 - Planning docs go to `specs/` in the repo; `docs/` is reserved for the GitHub Pages landing page.
 
 ## Open questions (for the user)
-0. Work-division proposal (2026-12-08, waiting for names): member 2 – T7 agent loop + T10 eval; member 3 – T8 UI + T11 deploy + T12 landing; Natan – T9 injection/failure analysis, T13 report lead, reviews; all – video and presentation. Each member works from their own GitHub account.
-1. Names / GitHub usernames of the 3 members (for collaborators and A/B/C work division).
+0. Work-division proposal (2026-12-08; GitHub usernames now known, member names still needed): member 2 – T7 agent loop + T10 eval; member 3 – T8 UI + T11 deploy + T12 landing; Natan – T9 injection/failure analysis, T13 report lead, reviews; all – video and presentation. Each member works from their own GitHub account.
+1. Full names of the 3 members (for the landing page / report) and who takes which part of the work division. GitHub usernames are known (see below).
 2. Confirm when the project is registered in the groups xlsx (Natan will do it).
 - Resolved 2026-12-07: group of 3 (matches PG 3–4, contradiction C1 no longer relevant); UI language English; stock-vs-ROP chart uses synthetic `stock_history.csv` (D11).
+
+## What the guidelines require from each member (requirements-matrix H5–H7, H11, J5, K6)
+Natan can write the code, but these cannot be done for the others, and I will not act from their accounts:
+- H6: every PR into `main` is reviewed and approved by **another** member (OrArish or Yuvyuv79), from their own account.
+- H7 ("לכל חבר קבוצה branches, commits ו־PRs משלו, מהחשבון שלו"; also checklist item 7): each member needs at least one branch + commits + PR of their own, from their own account. Minimum honest option: each opens a small real PR (e.g. a doc or test they write), reviewed by Natan.
+- J5: the report's work division has one line per member, and it must be true.
+- K6: in the presentation any member may be asked to explain the submitted code.
 
 ## Missing source material
 - No slides/transcripts for sessions 9–12 (guidelines cite session 10 for prompt injection / key leaks and session 12 for template credit).
@@ -97,13 +115,14 @@
 
 ## 🔔 Open user actions (non-blocking – REMIND Natan at the end of every stage until done)
 Natan chose on 2026-12-07 to continue without these for now, and asked to be reminded:
-1. Add the other 2 members as repo collaborators (Settings → Collaborators) and send their names + GitHub usernames.
+1. ✅ Done (checked 2026-12-14 via the API): collaborators are `natanfeldstein` (admin), `OrArish` (write), `Yuvyuv79` (write); no pending invitations. Still needed: the two members' full names.
 2. Branch protection on `main` (require PR + 1 approval).
-3. A member (not Natan) reviews and merges PR #1, and later PRs.
+   - ✅ Done 2026-12-14 with Natan's go-ahead: main requires a PR with 1 approving review (admins not enforced).
+3. A member (not Natan) reviews and merges PR #1, and later PRs. Checked 2026-12-14: PRs #1–#10 all open, none merged, no reviewers requested; stacked (#1 → main, each next PR on the previous branch).
 4. Register the project in the groups xlsx (mandatory).
 
 ## Next task
-- User: create keys (aistudio.google.com, console.groq.com, optional build.nvidia.com) and put them in a local `.env`; confirm the free-tier limits shown in each console.
-- After approval: stage 7 – agent loop `src/agent.py` with a stub provider (TDD); T6.4 smoke test Q1–Q5 runs on the user's machine once the loop exists.
-- PRs #1–#7: review + merge by another member, in order.
-- User: T4.0 registration, T4.2 add 2 collaborators, T4.3 branch protection, review/merge PR #1 by another member.
+- Natan: upload `eval/results/t73_20261214_174209.jsonl` from his machine to branch feature/agent-loop via the GitHub web page (no git login on his machine; 80 KB, SHA-256 21759C6F…FD203). Then stage 8 (UI).
+- Then stage 8 (UI, `app.py`), task by task, after approval.
+- OrArish / Yuvyuv79: review + approve PRs in order (#1 first). Each also needs one PR of their own (H7).
+- Natan: register the project in the groups xlsx (T4.0); send the two members' full names.
