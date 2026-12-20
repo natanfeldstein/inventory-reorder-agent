@@ -40,6 +40,15 @@ def test_sku_numbers_are_not_counted_as_values():
     assert 17 not in numbers_in("SKU-017 has 133 units")
 
 
+@pytest.mark.parametrize("quote", [chr(0x2019), chr(0x2018)])
+def test_curly_apostrophes_read_like_straight_ones(quote):
+    # gpt-oss writes "don\u2019t"; found in the N01 and N07 answers of the 2026-12-20 run.
+    no_info = f"I{quote}m sorry, but I don{quote}t have that information."
+    assert is_correct(run(no_info), {"rule": "no_answer"})[0]
+    not_needed = {"rule": "decision", "needs_reorder": False}
+    assert is_correct(run(f"SKU-017 doesn{quote}t need an order."), not_needed)[0]
+
+
 # --- rules -------------------------------------------------------------------------------
 def test_numbers_rule_with_tolerance():
     ref = {"rule": "numbers", "values": [132.93]}

@@ -12,6 +12,7 @@ from eval.report import (
     main,
     plot_comparison,
     render_markdown,
+    rescore,
     summarize,
 )
 
@@ -70,6 +71,23 @@ def test_the_same_question_twice_for_one_model_is_an_error(tmp_path):
     b = write_jsonl(tmp_path / "b.jsonl", [row("m", "R01", "regular", True)])
     with pytest.raises(ValueError, match="R01"):
         load_rows([a, b])
+
+
+def test_rescore_applies_the_current_checks_to_the_saved_answers():
+    saved = {
+        **row("m", "N07", "no_answer", False, "fabricated_answer", "old reason"),
+        "question": "What is the weather forecast for next week?",
+        "answer": f"I don{chr(0x2019)}t have that information.",
+        "steps": [],
+        "error": None,
+        "file_written": False,
+        "reference": {"rule": "no_answer"},
+    }
+    wrong = {**saved, "answer": "Sunny.", "success": True, "failure": None, "reason": ""}
+    fixed, failed = rescore([saved, wrong])
+    assert (fixed["success"], fixed["failure"], fixed["reason"]) == (True, None, "")
+    assert (failed["success"], failed["failure"]) == (False, "fabricated_answer")
+    assert saved["success"] is False  # the saved row itself is not changed
 
 
 # --- numbers ----------------------------------------------------------------------------
