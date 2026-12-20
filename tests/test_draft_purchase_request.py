@@ -125,6 +125,15 @@ def test_missing_items_file_is_an_error(tmp_path):
     assert not (tmp_path / "purchase_requests.csv").exists()
 
 
+def test_damaged_requests_file_is_an_error_and_is_not_changed(pr_data):
+    path = pr_data / "purchase_requests.csv"
+    path.write_text("request_id,sku\nnot-an-id,SKU-A\n", encoding="utf-8")
+    before = path.read_bytes()
+    result = draft_purchase_request("SKU-A", 5, "Reorder", data_dir=pr_data)
+    assert set(result) == {"error"} and "damaged" in result["error"]
+    assert path.read_bytes() == before
+
+
 # --- business rules --------------------------------------------------------------
 def test_request_ids_run_in_order(pr_data):
     first = draft_purchase_request("SKU-A", 5, "one", data_dir=pr_data)

@@ -112,6 +112,7 @@ def inventory_policy(
     reorder_items, low_confidence, errors = [], [], []
     for s in sorted(items.index):
         if s not in stock.index:
+            errors.append({"sku": s, "error": "No row in stock.csv."})
             continue
         try:
             row = _item_policy(items.loc[s], stock.loc[s], demand, level, z)

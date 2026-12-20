@@ -7,6 +7,7 @@ EOQ = sqrt(2 * 3650 * 50 / 1) = 604.15.
 
 import json
 
+import pandas as pd
 import pytest
 
 from data.generate import generate
@@ -164,6 +165,15 @@ def test_zero_holding_cost_is_an_error_for_that_item(tmp_path):
     listing = inventory_policy(data_dir=path)
     assert [r["sku"] for r in listing["reorder_items"]] == ["SKU-P"]
     assert [e["sku"] for e in listing["errors"]] == ["SKU-H"]
+
+
+def test_item_without_a_stock_row_is_reported_not_hidden(policy_data):
+    stock = pd.read_csv(policy_data / "stock.csv")
+    stock[stock["sku"] != "SKU-P"].to_csv(policy_data / "stock.csv", index=False)
+    listing = inventory_policy(data_dir=policy_data)
+    assert "SKU-P" not in [r["sku"] for r in listing["reorder_items"]]
+    assert {"sku": "SKU-P", "error": "No row in stock.csv."} in listing["errors"]
+    assert set(inventory_policy("SKU-P", data_dir=policy_data)) == {"error"}
 
 
 # --- business rules --------------------------------------------------------------
