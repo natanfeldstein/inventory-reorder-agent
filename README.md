@@ -9,7 +9,9 @@ Final project for the course "LLMs and Computer Agents (Vibe Coding)", Ariel Uni
 > Status: under development. See `PROJECT_STATUS.md` and `specs/`.
 
 ## Team
-- TBD (3 members)
+- [natanfeldstein](https://github.com/natanfeldstein)
+- [OrArish](https://github.com/OrArish)
+- [Yuvyuv79](https://github.com/Yuvyuv79)
 
 ## Install
 
@@ -62,6 +64,6 @@ The final list follows `config/models.json` (stage 6).
 See `specs/architecture.md` §3.
 
 ## Links
-- Live demo: TBD
+- Live demo: https://inventory-reorder-agent-ay88fyha3n2dfjjcnycgvy.streamlit.app
 - Landing page: TBD
 - Report (PDF): TBD
