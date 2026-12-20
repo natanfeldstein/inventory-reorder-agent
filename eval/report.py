@@ -23,6 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from eval.checks import classify_failure, is_correct  # noqa: E402
 from eval.references import load_questions  # noqa: E402
 from eval.stats import overlaps, wilson  # noqa: E402
 from src.config import load_models  # noqa: E402
@@ -63,6 +64,22 @@ def load_rows(paths: list[Path]) -> list[dict]:
             seen.add(key)
             rows.append(r)
     return rows
+
+
+def rescore(rows: list[dict]) -> list[dict]:
+    """The rows scored again from the saved answers with the current eval/checks.py.
+
+    No model is called and the results files are not changed. Rows saved without a
+    reference cannot be scored again and keep their saved result.
+    """
+    questions, out = {q["id"]: q for q in load_questions()}, []
+    for r in rows:
+        if "reference" in r:
+            ok, why = is_correct(r, r["reference"])
+            failure = None if ok else classify_failure(r, questions[r["id"]])
+            r = {**r, "success": ok, "reason": why, "failure": failure}
+        out.append(r)
+    return out
 
 
 def _count(rows: list[dict]) -> dict:
@@ -201,7 +218,7 @@ def main(argv: list[str] | None = None) -> None:
 
     results = Path(args.results)
     files = find_result_files(results, [m.key for m in load_models()])
-    rows = load_rows([p for paths in files.values() for p in paths])
+    rows = rescore(load_rows([p for paths in files.values() for p in paths]))
     summary = summarize(rows, set_size=len(load_questions()))
     fails = {m: failures(rows, m) for m in summary}
     md = render_markdown(summary, fails, args.chosen)
