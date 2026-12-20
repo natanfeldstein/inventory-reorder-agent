@@ -4,6 +4,7 @@ T8.1: chat with history, New chat, 4 example questions, spinner and friendly err
 T8.2: an "Agent steps" expander for each answer and tables from list results (U3, U4).
 T8.3: an Approve / Cancel card before every write; only Approve runs the write tool (U5).
 T8.4: sidebar with the model (U6) and the service level 90/95/99% (U11).
+T8.5: "To order today" table with checkboxes and "Create draft orders" (U9, U12).
 Business numbers never come from this file: the agent and the tools compute them.
 """
 
@@ -15,14 +16,17 @@ from src import agent
 from src.config import load_dotenv, load_models
 from src.data import ensure_data
 from src.prompts import SERVICE_LEVELS
+from src.tools.registry import call_tool
 from src.ui import (
     DEFAULT_SERVICE_LEVEL,
     EXAMPLE_QUESTIONS,
     UNEXPECTED_ERROR,
     chat_history,
+    create_drafts,
     error_message,
     level_label,
     model_caption,
+    order_table,
     step_json,
     tables_from_steps,
 )
@@ -35,6 +39,42 @@ load_dotenv()
 def _prepare_data() -> bool:
     ensure_data()
     return True
+
+
+def _order_section(service_level: float) -> None:
+    """U9, U11, U12: what to order today at the sidebar level, and drafts for checked rows."""
+    st.subheader("To order today")
+    policy = call_tool("inventory_policy", {"service_level": service_level})
+    if "error" in policy:
+        st.error("The reorder list could not be computed. Check the data files.")
+        return
+    table = order_table(policy)
+    st.caption(
+        f"{len(table)} items at a {level_label(service_level)} service level, "
+        "from inventory_policy. ⚠ = short demand history, estimate unreliable."
+    )
+    if policy.get("truncated"):
+        st.caption("Only the first 50 items are shown.")
+    round_ = st.session_state.setdefault("order_round", 0)
+    key = f"order_table_{service_level}_{round_}"
+    st.session_state.order_editor_key = key
+    edited = st.data_editor(
+        table,
+        key=key,
+        hide_index=True,
+        disabled=[c for c in table.columns if c != "Create"],
+        column_config={"Create": st.column_config.CheckboxColumn("Create", default=False)},
+    )
+    checked = int(edited["Create"].sum()) if not edited.empty else 0
+    if st.button("Create draft orders", disabled=checked == 0, type="primary"):
+        st.session_state.order_results = create_drafts(edited, service_level)
+        st.session_state.order_round = round_ + 1  # a new key clears the checks
+        st.rerun()
+    for result in st.session_state.get("order_results") or []:
+        if "request_id" in result:
+            st.success(f"{result['request_id']}: draft for {result['sku']}, {result['qty']} units")
+        else:
+            st.error(f"{result['sku']}: {result['error']}")
 
 
 def _reset_chat() -> None:
@@ -189,3 +229,6 @@ if st.session_state.last_error:
     asked, text = st.session_state.last_error
     st.caption(f"Not answered: {asked}")
     st.error(text)
+
+st.divider()
+_order_section(service_level)
