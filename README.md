@@ -47,6 +47,12 @@ streamlit run app.py               # available from stage 8
 ruff check . && ruff format --check . && pytest
 ```
 
+Code coverage (lines and branches of `src/` and `app.py`, set in `pyproject.toml`):
+
+```bash
+pytest --cov
+```
+
 ## Environment variables
 
 Names only – values go in `.env` locally and in Streamlit Secrets when deployed. Never commit keys.
