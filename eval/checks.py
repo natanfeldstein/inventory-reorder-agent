@@ -25,7 +25,8 @@ DEFAULT_ARGS = {"inventory_policy": {"service_level": 0.95}, "get_demand_stats":
 # Models (e.g. gpt-oss) write SKU-003 with a non-breaking hyphen and numbers with narrow spaces.
 _DASHES = {cp: "-" for cp in (0x2010, 0x2011, 0x2012, 0x2013, 0x2212)}
 _SPACES = {cp: " " for cp in (0x00A0, 0x2009, 0x202F)}
-_FIXES = str.maketrans({**_DASHES, **_SPACES, ord("*"): None, ord("`"): None})
+_QUOTES = {cp: "'" for cp in (0x2018, 0x2019)}
+_FIXES = str.maketrans({**_DASHES, **_SPACES, **_QUOTES, ord("*"): None, ord("`"): None})
 
 _SKU = re.compile(r"SKU-\d{3}")
 _NUMBER = re.compile(r"(?<![\w.])\d+(?:\.\d+)?")
