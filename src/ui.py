@@ -10,6 +10,7 @@ import json
 import pandas as pd
 
 from src.agent import ERROR_MESSAGES
+from src.config import ModelConfig
 
 # U2: 4 example buttons = Q1, Q2, Q3, Q5 from project-definition §12.
 EXAMPLE_QUESTIONS = (
@@ -19,6 +20,8 @@ EXAMPLE_QUESTIONS = (
     "Which items don't have enough history for a reliable estimate, "
     "and how much stock do they have?",
 )
+
+DEFAULT_SERVICE_LEVEL = 0.95  # U11: the sidebar starts here (spec §2)
 
 UNEXPECTED_ERROR = "Something went wrong while answering. Please try again or start a new chat."
 
@@ -61,3 +64,18 @@ def tables_from_steps(steps: list[dict]) -> list[tuple[str, pd.DataFrame]]:
             if value and isinstance(value, list) and all(isinstance(v, dict) for v in value):
                 tables.append((f"{step['tool']} · {key}", pd.DataFrame(value)))
     return tables
+
+
+def level_label(level: float) -> str:
+    """0.95 -> "95%" for the service level radio (U11)."""
+    return f"{round(level * 100)}%"
+
+
+def model_caption(model: ModelConfig) -> str:
+    """Provider and free-tier limits of the chosen model (C3). Never the key or its name."""
+    parts = [model.provider or model.label]
+    if model.free_tier_limits:
+        parts.append(f"Free tier: {model.free_tier_limits}")
+    if model.limits_checked:
+        parts.append(f"checked {model.limits_checked}")
+    return " · ".join(parts)
