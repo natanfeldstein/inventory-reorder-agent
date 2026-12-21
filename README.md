@@ -38,7 +38,7 @@ The CSV files are not committed (decision D12); they are rebuilt from the script
 ## Run
 
 ```bash
-streamlit run app.py               # available from stage 8
+streamlit run app.py
 ```
 
 ## Test and lint
@@ -59,11 +59,11 @@ Names only – values go in `.env` locally and in Streamlit Secrets when deploye
 
 | Variable | Used for |
 |---|---|
-| `OPENROUTER_API_KEY` | OpenRouter models |
-| `GROQ_API_KEY` | Groq models |
-| `GOOGLE_API_KEY` | Google AI Studio models |
+| `GOOGLE_API_KEY` | Gemini 3.5 Flash-Lite (Google AI Studio) – the chosen model |
+| `GROQ_API_KEY` | gpt-oss-120b (Groq) – the compared model |
+| `NVIDIA_API_KEY` | Optional backup provider, only if added to `config/models.json` |
 
-The final list follows `config/models.json` (stage 6).
+Each model in `config/models.json` names its key in `api_key_env`.
 
 ## Project layout
 
@@ -71,5 +71,5 @@ See `specs/architecture.md` §3.
 
 ## Links
 - Live demo: https://inventory-reorder-agent.streamlit.app
-- Landing page: TBD
-- Report (PDF): TBD
+- Landing page: https://natanfeldstein.github.io/inventory-reorder-agent/
+- Report: `report/report.md` (the PDF goes in `report/` before submission)
