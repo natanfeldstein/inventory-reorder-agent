@@ -10,7 +10,7 @@
 - **הנתונים:** סינתטיים, נוצרים בסקריפט `data/generate.py` עם seed 42, כך שכל הרצה נותנת קבצים זהים (נבדק בטסט). 40 פריטים, 180 ימי ביקוש, מלאי והזמנות פתוחות.
   - **מקרים שהוכנסו בכוונה:** פריט עם קפיצה עונתית (SKU-031), פריט חדש עם 10 ימי היסטוריה (SKU-038), פריט בלי ביקוש (SKU-039), פריט שהמלאי שלו בדיוק על נקודת ההזמנה (SKU-020), פריט שרק ההזמנה הפתוחה שלו מונעת הזמנה חדשה (SKU-012), ושני שמות דומים לשאלת הבהרה (SKU-005 "M6 bolt", SKU-006 "M8 bolt").
   - **גרסה לניסוי prompt injection:** `--inject` מכניסה הוראה לשם של SKU-017 (חלק 5).
-- **קישורים:** ריפו https://github.com/natanfeldstein/inventory-reorder-agent · עמוד נחיתה https://natanfeldstein.github.io/inventory-reorder-agent/ · אפליקציה https://inventory-reorder-agent-uo8tfuqbxcbnlccakaj6sq.streamlit.app (הטעינה הראשונה יכולה לקחת עד דקה).
+- **קישורים:** ריפו https://github.com/natanfeldstein/inventory-reorder-agent · עמוד נחיתה https://natanfeldstein.github.io/inventory-reorder-agent/ · אפליקציה https://inventory-reorder-agent.streamlit.app (הטעינה הראשונה יכולה לקחת עד דקה).
 
 ## 2. איך הכלי בנוי
 
