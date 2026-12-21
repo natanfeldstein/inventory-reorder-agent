@@ -6,7 +6,7 @@ and creates draft purchase requests only after the user clicks **Approve**.
 
 Final project for the course "LLMs and Computer Agents (Vibe Coding)", Ariel University – Appendix A, idea #6.
 
-> Status: under development. See `PROJECT_STATUS.md` and `specs/`.
+> Live demo: https://inventory-reorder-agent-uo8tfuqbxcbnlccakaj6sq.streamlit.app · Landing page: https://natanfeldstein.github.io/inventory-reorder-agent/ · Report: `report/report.md`. Planning docs in `specs/`.
 
 ## Team
 - [natanfeldstein](https://github.com/natanfeldstein)
@@ -70,6 +70,6 @@ The final list follows `config/models.json` (stage 6).
 See `specs/architecture.md` §3.
 
 ## Links
-- Live demo: https://inventory-reorder-agent-ay88fyha3n2dfjjcnycgvy.streamlit.app
+- Live demo: https://inventory-reorder-agent-uo8tfuqbxcbnlccakaj6sq.streamlit.app
 - Landing page: TBD
 - Report (PDF): TBD
