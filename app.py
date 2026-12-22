@@ -34,7 +34,7 @@ from src.ui import (
     tables_from_steps,
 )
 
-st.set_page_config(page_title="Inventory Reorder Agent", page_icon="📦")
+st.set_page_config(page_title="Inventory Reorder Agent", page_icon="📦", layout="wide")
 load_dotenv()
 
 
@@ -159,6 +159,7 @@ def _show_card() -> None:
     action = state["pending"]
     arguments = action["arguments"] if isinstance(action["arguments"], dict) else {}
     with st.container(border=True):
+        st.markdown(":orange[**✋ Approval needed**]")
         st.markdown(f"**The agent wants to run `{action['tool']}`**")
         st.markdown(
             f"- **SKU:** {arguments.get('sku', '?')}\n"
