@@ -135,8 +135,7 @@ def _decide(approved: bool) -> None:
 
 def _finish_turn(question: str, history: list[dict], result: dict | None) -> None:
     """Show an error, wait for a decision, or add the answer. A failed turn is dropped."""
-    st.session_state.turns = st.session_state.get("turns", 0) + 1
-    st.session_state.scroll_turn = st.session_state.turns
+    _request_scroll()
     if result is None:
         st.session_state.last_error = (question, UNEXPECTED_ERROR)
         return
@@ -155,11 +154,21 @@ def _finish_turn(question: str, history: list[dict], result: dict | None) -> Non
     ]
 
 
+def _request_scroll() -> None:
+    st.session_state.turns = st.session_state.get("turns", 0) + 1
+    st.session_state.scroll_turn = st.session_state.turns
+
+
 def _scroll_here() -> None:
-    """After a new turn, bring this point of the page into view (once per turn)."""
+    """After a new turn, bring this point of the page into view (once per turn).
+
+    The container is always drawn, so the blocks after it keep their place on the next rerun.
+    Otherwise Streamlit shows a faded old copy of them while the agent works.
+    """
+    slot = st.container()
     turn = st.session_state.pop("scroll_turn", None)
     if turn:
-        st.html(
+        slot.html(
             f'<div id="turn-{turn}" style="scroll-margin-top: 5rem"></div>'
             f"<script>document.getElementById('turn-{turn}')?.scrollIntoView()</script>",
             unsafe_allow_javascript=True,
@@ -253,20 +262,23 @@ typed = st.container().chat_input("Ask about stock, demand or reorders", disable
 question = typed or example
 
 with chat_area:
-    if question:
-        _ask(question, model.key, service_level)
-        if st.session_state.pending:
-            st.rerun()  # draw the page again with the question box locked until the user decides
-
     messages = st.session_state.messages
-    new_turn = not st.session_state.pending and not st.session_state.last_error
+    settled = not question and not st.session_state.pending and not st.session_state.last_error
     for number, message in enumerate(messages):
-        if new_turn and number == len(messages) - 2:  # the last question
+        if settled and number == len(messages) - 2:  # the last question
             _scroll_here()
         with st.chat_message(message["role"]):
             st.markdown(message["content"])
             if message.get("steps"):
                 _show_steps(message["steps"])
+
+    if question:
+        _request_scroll()
+        _scroll_here()
+        with st.chat_message("user"):
+            st.markdown(question)
+        _ask(question, model.key, service_level)  # the spinner is drawn here, under the question
+        st.rerun()  # draw the page again with the answer, the error or the locked card
 
     if st.session_state.pending:
         _scroll_here()
