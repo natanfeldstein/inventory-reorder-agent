@@ -8,7 +8,7 @@ import json
 import pandas as pd
 import pytest
 
-from data.generate import PR_COLUMNS
+from data.generate import PR_COLUMNS, generate
 from src import agent
 from src.agent import MAX_STEPS, resume_after_decision, run_agent
 from src.prompts import build_system_prompt
@@ -387,3 +387,49 @@ def test_missing_api_key_is_a_config_error_without_calling_a_provider(data_dir, 
     result = run_agent(QUESTION, "groq-gpt-oss-120b", 0.95, data_dir=data_dir)
     assert result["error"] == "config_error"
     assert "GROQ_API_KEY" in result["error_detail"]
+
+
+# --- sidebar service level reaches inventory_policy (spec §6.9, U11) ----------------
+@pytest.fixture
+def generated_data(tmp_path):
+    """SKU-006: position 175, ROP 168.68 at 95% (no order) and 176.98 at 99% (order 288)."""
+    generate(seed=42, out_dir=tmp_path / "gen")
+    return tmp_path / "gen"
+
+
+def _policy_result(data_path, arguments, service_level):
+    stub = StubLLM([reply_tools(("c1", "inventory_policy", arguments)), reply_text("ok")])
+    result = _run(stub, data_path, service_level=service_level)
+    seen_by_model = json.loads(_tool_messages(stub.requests[1])[0]["content"])
+    assert result["steps"][0]["result"] == seen_by_model
+    return seen_by_model
+
+
+def test_selected_level_is_used_when_the_model_leaves_it_out(generated_data):
+    policy = _policy_result(generated_data, {"sku": "SKU-006"}, 0.99)
+    assert policy["service_level"] == 0.99
+    assert policy["needs_reorder"] is True
+    assert policy["recommended_qty"] == 288
+
+
+def test_selected_level_is_used_for_the_reorder_list(generated_data):
+    assert _policy_result(generated_data, {}, 0.99)["count"] == 14
+    assert _policy_result(generated_data, {}, 0.90)["count"] == 11
+
+
+@pytest.mark.parametrize("sent", ["0.99", None])
+def test_level_sent_as_text_or_null_still_gives_the_selected_level(generated_data, sent):
+    policy = _policy_result(generated_data, {"sku": "SKU-006", "service_level": sent}, 0.99)
+    assert policy["service_level"] == 0.99
+
+
+def test_level_the_user_asked_for_wins_over_the_selected_level(generated_data):
+    policy = _policy_result(generated_data, {"sku": "SKU-006", "service_level": 0.95}, 0.99)
+    assert policy["service_level"] == 0.95
+    assert policy["needs_reorder"] is False
+
+
+@pytest.mark.parametrize("sent", ["high", 0.97, "0.97"])
+def test_unsupported_level_is_still_an_error(generated_data, sent):
+    policy = _policy_result(generated_data, {"sku": "SKU-006", "service_level": sent}, 0.99)
+    assert "0.90, 0.95, 0.99" in policy["error"]
