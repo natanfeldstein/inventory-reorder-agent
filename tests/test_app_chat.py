@@ -7,6 +7,7 @@ provider is called.
 from pathlib import Path
 
 import pytest
+import streamlit as st
 from streamlit.testing.v1 import AppTest
 
 from src import agent
@@ -283,3 +284,36 @@ def test_page_scrolls_to_the_error_of_a_failed_turn(calls):
     at = _app()
     at.chat_input[0].set_value("q").run()
     assert len(_scrolls(at)) == 1
+
+
+def test_while_thinking_the_history_and_the_new_question_are_above_the_spinner(calls, monkeypatch):
+    """The spinner is drawn where _ask is called, so everything before it must be drawn first."""
+    at = _app()
+    at.chat_input[0].set_value("first question").run()
+    monkeypatch.setattr(agent, "run_agent", lambda *args, **kwargs: st.stop())  # freeze mid-turn
+    at.chat_input[0].set_value("second question").run()
+    order = _main_order(at)
+    answer = order.index(("markdown", "ok"))
+    question = order.index(("markdown", "second question"))
+    box = [kind for kind, _ in order].index("chat_input")
+    assert answer < question < box
+    assert answer < _scrolls(at)[0] < question  # and the page scrolls to it
+
+
+def test_card_keeps_its_place_on_the_next_rerun(calls):
+    """If the blocks before the card shift, Streamlit shows a faded old copy of the card."""
+    pending = {"tool_call_id": "c1", "tool": "draft_purchase_request", "arguments": {"sku": "S"}}
+    result = _result(pending=pending)
+    result["state"] = {"pending": pending}
+    calls["replies"] = [result]
+    at = _app()
+    at.chat_input[0].set_value("Create a draft").run()
+
+    def top_level_blocks():
+        blocks = [getattr(c, "children", {}).values() for c in at.main.children.values()]
+        kinds = [[child.type for child in block] for block in blocks]
+        return next(k for k in kinds if "chat_message" in k)
+
+    first = top_level_blocks()
+    at.run()
+    assert top_level_blocks() == first
