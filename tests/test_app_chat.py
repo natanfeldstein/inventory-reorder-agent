@@ -257,7 +257,7 @@ def test_answer_is_drawn_right_above_the_question_box(calls):
     order = _main_order(at)
     answer = order.index(("markdown", "Order SKU-003."))
     box = [kind for kind, _ in order].index("chat_input")
-    table = [value for _, value in order].index("To order today")
+    table = next(i for i, (_, v) in enumerate(order) if "To order today" in str(v))
     assert answer < box < table
 
 
