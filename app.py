@@ -34,7 +34,7 @@ from src.ui import (
     tables_from_steps,
 )
 
-st.set_page_config(page_title="Inventory Reorder Agent", page_icon="📦")
+st.set_page_config(page_title="Inventory Reorder Agent", page_icon="📦", layout="wide")
 load_dotenv()
 
 
@@ -46,7 +46,7 @@ def _prepare_data() -> bool:
 
 def _order_section(service_level: float) -> None:
     """U9, U11, U12: what to order today at the sidebar level, and drafts for checked rows."""
-    st.subheader("To order today")
+    st.subheader("📋 To order today")
     policy = call_tool("inventory_policy", {"service_level": service_level})
     if "error" in policy:
         st.error("The reorder list could not be computed. Check the data files.")
@@ -61,6 +61,9 @@ def _order_section(service_level: float) -> None:
     round_ = st.session_state.setdefault("order_round", 0)
     key = f"order_table_{service_level}_{round_}"
     st.session_state.order_editor_key = key
+    low_confidence_skus = table.loc[table["⚠"] == "⚠", "SKU"].tolist()
+    if low_confidence_skus:
+        st.info(f"⚠ Short demand history, estimate unreliable: {', '.join(low_confidence_skus)}")
     edited = st.data_editor(
         table,
         key=key,
@@ -82,7 +85,7 @@ def _order_section(service_level: float) -> None:
 
 def _item_section(service_level: float) -> None:
     """U10, U11: one item's stock against ROP and safety stock, and its daily demand."""
-    st.subheader("Item details")
+    st.subheader("📈 Item details")
     items = data.load_items()
     names = dict(zip(items["sku"], items["name"], strict=True))
     sku = st.selectbox("Item", list(names), format_func=lambda k: f"{k} · {names[k]}")
@@ -159,6 +162,7 @@ def _show_card() -> None:
     action = state["pending"]
     arguments = action["arguments"] if isinstance(action["arguments"], dict) else {}
     with st.container(border=True):
+        st.markdown(":orange[**✋ Approval needed**]")
         st.markdown(f"**The agent wants to run `{action['tool']}`**")
         st.markdown(
             f"- **SKU:** {arguments.get('sku', '?')}\n"
