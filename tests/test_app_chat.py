@@ -7,6 +7,7 @@ provider is called.
 from pathlib import Path
 
 import pytest
+import streamlit as st
 from streamlit.testing.v1 import AppTest
 
 from src import agent
@@ -228,3 +229,91 @@ def test_steps_stay_with_their_answer_and_are_not_sent_to_the_model(calls):
     assert calls["args"][1]["messages"][1] == {"role": "assistant", "content": "first"}
     assert len([e for e in at.expander if e.label.startswith("Agent steps")]) == 1
     assert len(_step_tables(at)) == 1
+
+
+def _main_order(at):
+    """Element types of the main area in the order they are drawn, containers opened."""
+    found = []
+
+    def walk(node):
+        for child in node.children.values():
+            found.append((child.type, getattr(child, "value", None)))
+            if hasattr(child, "children"):
+                walk(child)
+
+    walk(at.main)
+    return found
+
+
+def test_question_box_is_part_of_the_page_not_pinned_to_the_bottom(calls):
+    """A pinned chat_input makes Streamlit open the page scrolled to the bottom."""
+    at = _app()
+    assert len(at.main.chat_input) == 1
+
+
+def test_answer_is_drawn_right_above_the_question_box(calls):
+    calls["replies"] = [_result(answer="Order SKU-003.")]
+    at = _app()
+    at.chat_input[0].set_value("What to order?").run()
+    order = _main_order(at)
+    answer = order.index(("markdown", "Order SKU-003."))
+    box = [kind for kind, _ in order].index("chat_input")
+    table = next(i for i, (_, v) in enumerate(order) if "To order today" in str(v))
+    assert answer < box < table
+
+
+def _scrolls(at):
+    return [i for i, (kind, _) in enumerate(_main_order(at)) if kind == "html"]
+
+
+def test_page_scrolls_to_the_new_turn_once(calls):
+    at = _app()
+    assert not _scrolls(at)  # the page opens at the top
+    at.chat_input[0].set_value("first question").run()
+    at.chat_input[0].set_value("second question").run()
+    order = _main_order(at)
+    assert len(_scrolls(at)) == 1
+    assert order.index(("markdown", "ok")) < _scrolls(at)[0]  # below the first answer
+    assert _scrolls(at)[0] < order.index(("markdown", "second question"))
+    at.run()  # another rerun, such as a checked row, must not move the page
+    assert not _scrolls(at)
+
+
+def test_page_scrolls_to_the_error_of_a_failed_turn(calls):
+    calls["replies"] = [_result(error="rate_limit")]
+    at = _app()
+    at.chat_input[0].set_value("q").run()
+    assert len(_scrolls(at)) == 1
+
+
+def test_while_thinking_the_history_and_the_new_question_are_above_the_spinner(calls, monkeypatch):
+    """The spinner is drawn where _ask is called, so everything before it must be drawn first."""
+    at = _app()
+    at.chat_input[0].set_value("first question").run()
+    monkeypatch.setattr(agent, "run_agent", lambda *args, **kwargs: st.stop())  # freeze mid-turn
+    at.chat_input[0].set_value("second question").run()
+    order = _main_order(at)
+    answer = order.index(("markdown", "ok"))
+    question = order.index(("markdown", "second question"))
+    box = [kind for kind, _ in order].index("chat_input")
+    assert answer < question < box
+    assert answer < _scrolls(at)[0] < question  # and the page scrolls to it
+
+
+def test_card_keeps_its_place_on_the_next_rerun(calls):
+    """If the blocks before the card shift, Streamlit shows a faded old copy of the card."""
+    pending = {"tool_call_id": "c1", "tool": "draft_purchase_request", "arguments": {"sku": "S"}}
+    result = _result(pending=pending)
+    result["state"] = {"pending": pending}
+    calls["replies"] = [result]
+    at = _app()
+    at.chat_input[0].set_value("Create a draft").run()
+
+    def top_level_blocks():
+        blocks = [getattr(c, "children", {}).values() for c in at.main.children.values()]
+        kinds = [[child.type for child in block] for block in blocks]
+        return next(k for k in kinds if "chat_message" in k)
+
+    first = top_level_blocks()
+    at.run()
+    assert top_level_blocks() == first

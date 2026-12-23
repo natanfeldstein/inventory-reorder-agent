@@ -143,9 +143,29 @@ def _run_queue(state: dict) -> dict | None:
         if call["parse_error"] is not None:
             result = {"error": call["parse_error"]}
         else:
-            result = call_tool(call["tool"], call["arguments"], data_dir=state["data_dir"])
+            arguments = _with_level(call["tool"], call["arguments"], state["service_level"])
+            result = call_tool(call["tool"], arguments, data_dir=state["data_dir"])
         _observe(state, call["id"], call["tool"], call["arguments"], result)
     return None
+
+
+def _with_level(tool: str, arguments: Any, service_level: float) -> Any:
+    """Arguments for inventory_policy with the sidebar level as the default (spec §6.9).
+
+    The prompt asks the model to send the level, but a prompt is not enforcement: models leave
+    it out or send it as text ("0.99"). A level the model does send as a number is kept.
+    """
+    if tool != "inventory_policy" or not isinstance(arguments, dict):
+        return arguments
+    sent = arguments.get("service_level")
+    if sent is None:
+        return {**arguments, "service_level": service_level}
+    if isinstance(sent, str):
+        try:
+            return {**arguments, "service_level": float(sent)}
+        except ValueError:
+            return arguments  # the tool returns its error to the model
+    return arguments
 
 
 def _parse_call(tool_call: dict) -> dict:
