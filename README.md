@@ -11,7 +11,7 @@ Final project for the course "LLMs and Computer Agents (Vibe Coding)", Ariel Uni
 ## Team
 - Natan Feldstein – [natanfeldstein](https://github.com/natanfeldstein)
 - Or Arish – [OrArish](https://github.com/OrArish)
-- Yuval Shahar – [Yuvyuv79](https://github.com/Yuvyuv79)
+- Yuval Shachar – [Yuvyuv79](https://github.com/Yuvyuv79)
 
 ## Install
 
