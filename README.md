@@ -9,9 +9,9 @@ Final project for the course "LLMs and Computer Agents (Vibe Coding)", Ariel Uni
 > Live demo: https://inventory-reorder-agent.streamlit.app · Landing page: https://natanfeldstein.github.io/inventory-reorder-agent/ · Report: `report/report.pdf` · Demo video: https://youtu.be/sVRJafnp_EM. Planning docs in `specs/`.
 
 ## Team
-- [natanfeldstein](https://github.com/natanfeldstein)
-- [OrArish](https://github.com/OrArish)
-- [Yuvyuv79](https://github.com/Yuvyuv79)
+- Natan Feldstein – [natanfeldstein](https://github.com/natanfeldstein)
+- Or Arish – [OrArish](https://github.com/OrArish)
+- Yuval Shahar – [Yuvyuv79](https://github.com/Yuvyuv79)
 
 ## Install
 
