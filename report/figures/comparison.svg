@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 158" width="640" height="158" font-family="Arial, Helvetica, sans-serif" font-size="14">
+<line x1="175.0" y1="14" x2="175.0" y2="118" stroke="#e5e7eb" stroke-width="1"/>
+<text x="175.0" y="136" text-anchor="middle" fill="#475569" font-size="13">0.5</text>
+<line x1="259.0" y1="14" x2="259.0" y2="118" stroke="#e5e7eb" stroke-width="1"/>
+<text x="259.0" y="136" text-anchor="middle" fill="#475569" font-size="13">0.6</text>
+<line x1="343.0" y1="14" x2="343.0" y2="118" stroke="#e5e7eb" stroke-width="1"/>
+<text x="343.0" y="136" text-anchor="middle" fill="#475569" font-size="13">0.7</text>
+<line x1="427.0" y1="14" x2="427.0" y2="118" stroke="#e5e7eb" stroke-width="1"/>
+<text x="427.0" y="136" text-anchor="middle" fill="#475569" font-size="13">0.8</text>
+<line x1="511.0" y1="14" x2="511.0" y2="118" stroke="#e5e7eb" stroke-width="1"/>
+<text x="511.0" y="136" text-anchor="middle" fill="#475569" font-size="13">0.9</text>
+<line x1="595.0" y1="14" x2="595.0" y2="118" stroke="#e5e7eb" stroke-width="1"/>
+<text x="595.0" y="136" text-anchor="middle" fill="#475569" font-size="13">1.0</text>
+<line x1="175.0" y1="118" x2="595.0" y2="118" stroke="#94a3b8" stroke-width="1"/>
+<text x="163" y="47" text-anchor="end" fill="#0f172a" font-weight="bold" font-size="13.5">Gemini 3.5 Flash-Lite</text>
+<line x1="393.4" y1="42" x2="569.8" y2="42" stroke="#1e3a5f" stroke-width="3"/>
+<line x1="393.4" y1="34" x2="393.4" y2="50" stroke="#1e3a5f" stroke-width="3"/>
+<line x1="569.8" y1="34" x2="569.8" y2="50" stroke="#1e3a5f" stroke-width="3"/>
+<circle cx="516.2" cy="42" r="7" fill="#1e3a5f"/>
+<text x="516.2" y="29" text-anchor="middle" fill="#1e3a5f" font-size="13.5" font-weight="bold">29/32</text>
+<text x="385.4" y="47" text-anchor="end" fill="#475569" font-size="13">[0.76, 0.97]</text>
+<text x="163" y="97" text-anchor="end" fill="#0f172a" font-weight="bold" font-size="13.5">Groq gpt-oss-120b</text>
+<line x1="326.2" y1="92" x2="536.2" y2="92" stroke="#2f6b45" stroke-width="3"/>
+<line x1="326.2" y1="84" x2="326.2" y2="100" stroke="#2f6b45" stroke-width="3"/>
+<line x1="536.2" y1="84" x2="536.2" y2="100" stroke="#2f6b45" stroke-width="3"/>
+<circle cx="463.8" cy="92" r="7" fill="#2f6b45"/>
+<text x="463.8" y="79" text-anchor="middle" fill="#2f6b45" font-size="13.5" font-weight="bold">27/32</text>
+<text x="318.2" y="97" text-anchor="end" fill="#475569" font-size="13">[0.68, 0.93]</text>
+<text x="385.0" y="155" text-anchor="middle" fill="#475569" font-size="13">c/R, with Wilson 95% interval</text>
+</svg>
