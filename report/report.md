@@ -26,10 +26,10 @@
 
 | כלי | מקבל | מחזיר |
 |---|---|---|
-| `get_stock` | `sku?`, `skus?` | מלאי במחסן ובהזמנה, ועלות החזקה שנתית (לפריט, לרשימה או לכולם, עם סה"כ) |
-| `get_demand_stats` | `sku`, `days=90` | ביקוש יומי ממוצע d̄, סטיית תקן σ_d, ומספר הימים עם נתונים |
-| `inventory_policy` | `sku?`, `service_level=0.95` | SS, ROP, EOQ, מצב המלאי, האם להזמין, כמות מומלצת ונימוק |
-| `draft_purchase_request` | `sku`, `qty`, `reason` | טיוטת הזמנה ב־`purchase_requests.csv`. רץ רק אחרי אישור |
+| `get_stock` | ⁦`sku?`, `skus?`⁩ | מלאי במחסן ובהזמנה, ועלות החזקה שנתית (לפריט, לרשימה או לכולם, עם סה"כ) |
+| `get_demand_stats` | ⁦`sku`, `days=90`⁩ | ביקוש יומי ממוצע d̄, סטיית תקן σ_d, ומספר הימים עם נתונים |
+| `inventory_policy` | ⁦`sku?`, `service_level=0.95`⁩ | SS, ROP, EOQ, מצב המלאי, האם להזמין, כמות מומלצת ונימוק |
+| `draft_purchase_request` | ⁦`sku`, `qty`, `reason`⁩ | טיוטת הזמנה ב־`purchase_requests.csv`. רץ רק אחרי אישור |
 
 כל חישוב נעשה בכלי (`src/tools/formulas.py`), לא במודל. בשגיאה הכלי מחזיר `{"error": "..."}` ולא נופל.
 
